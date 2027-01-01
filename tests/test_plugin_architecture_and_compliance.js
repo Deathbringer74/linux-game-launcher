@@ -151,12 +151,56 @@ async function run() {
     }
   });
 
-  await test('7. get-installed-plugins channel is allowlisted in preload.js', async () => {
+  await test('7. get-installed-plugins and bios plugin channels are allowlisted in preload.js', async () => {
     const preloadSrc = fs.readFileSync(path.join(PROJECT_ROOT, 'preload.js'), 'utf8');
-    assert(preloadSrc.includes("'get-installed-plugins'"), 'preload.js must allowlist get-installed-plugins');
+    for (const ch of ['get-installed-plugins', 'search-console-bios', 'download-console-bios', 'auto-provision-all-bios']) {
+      assert(preloadSrc.includes(`'${ch}'`), `preload.js must allowlist ${ch}`);
+    }
   });
 
-  console.log(`\nPlugin Architecture & Compliance Summary: ${passed}/7 passed, 0 failed.`);
+  await test('8. Empty LGL_PLUGINS_DIR disables BIOS finder plugin cleanly', async () => {
+    const emptyDir = fs.mkdtempSync(path.join(os.tmpdir(), 'lgl-empty-bios-'));
+    const prev = process.env.LGL_PLUGINS_DIR;
+    process.env.LGL_PLUGINS_DIR = emptyDir;
+    try {
+      const main = createMainContext();
+      const info = await main.ipcHandlers['get-installed-plugins']({});
+      assert.strictEqual(info.hasBiosPlugin, false, 'Expected hasBiosPlugin=false with empty plugins dir');
+      const s = await main.ipcHandlers['search-console-bios']({}, { targetId: 'bios_ps1' });
+      assert.strictEqual(s.success, false, 'search-console-bios must fail gracefully without plugin');
+      const a = await main.ipcHandlers['auto-provision-all-bios']({}, {});
+      assert.strictEqual(a.success, false, 'auto-provision-all-bios must fail gracefully without plugin');
+    } finally {
+      if (prev === undefined) delete process.env.LGL_PLUGINS_DIR;
+      else process.env.LGL_PLUGINS_DIR = prev;
+      fs.rmSync(emptyDir, { recursive: true, force: true });
+    }
+  });
+
+  await test('9. Optional console-bios-finder-plugin loads dynamically via LGL_PLUGINS_DIR', async () => {
+    const biosPluginDir = path.resolve(PROJECT_ROOT, '../console-bios-finder-plugin');
+    if (!fs.existsSync(biosPluginDir)) {
+      console.log('    (skipped console-bios-finder-plugin symlink check — companion directory not present)');
+      return;
+    }
+    const tmpPlugins = fs.mkdtempSync(path.join(os.tmpdir(), 'lgl-real-bios-'));
+    fs.symlinkSync(biosPluginDir, path.join(tmpPlugins, 'console-bios-finder'));
+    const prev = process.env.LGL_PLUGINS_DIR;
+    process.env.LGL_PLUGINS_DIR = tmpPlugins;
+    try {
+      const main = createMainContext();
+      const info = await main.ipcHandlers['get-installed-plugins']({});
+      assert.strictEqual(info.hasBiosPlugin, true, 'Expected hasBiosPlugin=true when BIOS plugin is linked');
+      const bp = main.callFunc('getInstalledBiosPlugin');
+      assert(bp && Array.isArray(bp.CONSOLE_BIOS_TARGETS) && bp.CONSOLE_BIOS_TARGETS.length >= 20, 'Expected >= 20 console BIOS targets');
+    } finally {
+      if (prev === undefined) delete process.env.LGL_PLUGINS_DIR;
+      else process.env.LGL_PLUGINS_DIR = prev;
+      fs.rmSync(tmpPlugins, { recursive: true, force: true });
+    }
+  });
+
+  console.log(`\nPlugin Architecture & Compliance Summary: ${passed}/9 passed, 0 failed.`);
 }
 
 run().catch(err => {

@@ -4947,6 +4947,7 @@ function downloadImage(url, destPath, redirectCount = 0) {
 let _expandedModulesCache = null;
 let _expandedBridgeCache = null;
 let _expandedAuditorCache = { auditor: null, refreshedAt: 0 };
+let _biosPluginCache = null;
 
 function getPluginsDir() {
   return process.env.LGL_PLUGINS_DIR
@@ -4958,6 +4959,7 @@ function resetPluginCache() {
   _expandedModulesCache = null;
   _expandedBridgeCache = null;
   _expandedAuditorCache = { auditor: null, refreshedAt: 0 };
+  _biosPluginCache = null;
 }
 
 function discoverInstalledPlugins() {
@@ -5059,9 +5061,33 @@ function getExpandedSearchModules() {
   }
 }
 
+function getInstalledBiosPlugin() {
+  if (_biosPluginCache) return _biosPluginCache;
+  const plugins = discoverInstalledPlugins();
+  const biosPlugin = plugins.find(p => p.capabilities.includes('bios-finder'));
+  if (!biosPlugin) return null;
+  try {
+    const loaded = require(biosPlugin.entryPath);
+    if (!loaded || typeof loaded.searchConsoleBiosMirrors !== 'function' || typeof loaded.downloadAndInstallConsoleBios !== 'function') {
+      console.warn(`[Plugins] BIOS finder plugin "${biosPlugin.id}" missing required exports.`);
+      return null;
+    }
+    _biosPluginCache = {
+      manifest: loaded.manifest || biosPlugin,
+      pluginDir: biosPlugin.dir,
+      ...loaded
+    };
+    return _biosPluginCache;
+  } catch (err) {
+    console.warn(`[Plugins] Failed to load BIOS finder plugin "${biosPlugin.id}":`, err.message);
+    return null;
+  }
+}
+
 ipcMain.handle('get-installed-plugins', async () => {
   const plugins = discoverInstalledPlugins();
   const searchPlugin = plugins.find(p => p.capabilities.includes('search')) || null;
+  const biosPlugin = plugins.find(p => p.capabilities.includes('bios-finder')) || null;
   return {
     pluginsDir: getPluginsDir(),
     installed: plugins.map(p => ({
@@ -5073,7 +5099,9 @@ ipcMain.handle('get-installed-plugins', async () => {
       providers: p.providers
     })),
     hasSearchPlugin: Boolean(searchPlugin),
-    providers: searchPlugin ? searchPlugin.providers : []
+    providers: searchPlugin ? searchPlugin.providers : [],
+    hasBiosPlugin: Boolean(biosPlugin),
+    biosSources: biosPlugin ? (biosPlugin.sources || []) : []
   };
 });
 
@@ -5912,6 +5940,52 @@ ipcMain.handle('download-bios-from-url', async (_event, params = {}) => {
     homeDir: os.homedir(),
     retroarchSystemDir: RETROARCH_SYSTEM_DIR,
     retroarchCoresDir: RETROARCH_CORES_DIR
+  });
+});
+
+ipcMain.handle('search-console-bios', async (_event, params = {}) => {
+  const plugin = getInstalledBiosPlugin();
+  if (!plugin) {
+    return { success: false, error: 'Optional Console BIOS Finder plugin is not installed in ~/.config/launchbox-linux/plugins/' };
+  }
+  const target = String(params?.targetId || params?.platform || '').trim();
+  if (!target) return { success: false, error: 'Missing targetId or platform.' };
+  return await plugin.searchConsoleBiosMirrors(target, {
+    homeDir: os.homedir(),
+    retroarchSystemDir: RETROARCH_SYSTEM_DIR,
+    retroarchCoresDir: RETROARCH_CORES_DIR,
+    probe: Boolean(params?.probe)
+  });
+});
+
+ipcMain.handle('download-console-bios', async (_event, params = {}) => {
+  const plugin = getInstalledBiosPlugin();
+  if (!plugin) {
+    return { success: false, error: 'Optional Console BIOS Finder plugin is not installed in ~/.config/launchbox-linux/plugins/' };
+  }
+  const target = String(params?.targetId || params?.platform || '').trim();
+  if (!target) return { success: false, error: 'Missing targetId or platform.' };
+  return await plugin.downloadAndInstallConsoleBios(target, {
+    homeDir: os.homedir(),
+    retroarchSystemDir: RETROARCH_SYSTEM_DIR,
+    retroarchCoresDir: RETROARCH_CORES_DIR,
+    localPaths: [...getAllRomDirectories(), path.join(os.homedir(), 'Downloads'), path.join(os.homedir(), 'Games', 'BIOS')],
+    overrideHle: Boolean(params?.overrideHle)
+  });
+});
+
+ipcMain.handle('auto-provision-all-bios', async (_event, params = {}) => {
+  const plugin = getInstalledBiosPlugin();
+  if (!plugin) {
+    return { success: false, error: 'Optional Console BIOS Finder plugin is not installed in ~/.config/launchbox-linux/plugins/' };
+  }
+  return await plugin.autoProvisionAllMissingBios({
+    homeDir: os.homedir(),
+    retroarchSystemDir: RETROARCH_SYSTEM_DIR,
+    retroarchCoresDir: RETROARCH_CORES_DIR,
+    localPaths: [...getAllRomDirectories(), path.join(os.homedir(), 'Downloads'), path.join(os.homedir(), 'Games', 'BIOS')],
+    dryRun: Boolean(params?.dryRun),
+    overrideHle: Boolean(params?.overrideHle)
   });
 });
 

@@ -1273,6 +1273,9 @@
         <!-- 1-Click BIOS & Firmware Action Bar -->
         <div class="bg-slate-950/90 border border-slate-800 rounded-xl p-3 space-y-2 shrink-0">
           <div class="flex flex-wrap items-center gap-2">
+            <button id="btn-sysdoc-auto-bios" onclick="runAutoProvisionAllBios()" class="lgl-plugin-bios-only hidden px-3 py-1.5 rounded-lg bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-bold text-[11px] flex items-center space-x-1.5 shadow">
+              <i class="fa-solid fa-wand-magic-sparkles"></i><span>Auto-Find &amp; Download Missing BIOS</span>
+            </button>
             <button id="btn-sysdoc-provision-official" onclick="runProvisionOfficialBios(false)" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-[11px] flex items-center space-x-1.5">
               <i class="fa-solid fa-cloud-arrow-down"></i><span>1-Click Official Assets &amp; HLE</span>
             </button>
@@ -6181,12 +6184,18 @@
     /* ================= APP INITIALIZATION ================= */
     let pendingCliPlayId = null;
     let installedSearchPluginAvailable = false;
+    let installedBiosPluginAvailable = false;
 
     async function loadInstalledPluginsState() {
       if (!ipcRenderer) return;
       try {
         const res = await ipcRenderer.invoke('get-installed-plugins');
-        if (!res || !res.hasSearchPlugin) return;
+        if (!res) return;
+        if (res.hasBiosPlugin) {
+          installedBiosPluginAvailable = true;
+          document.querySelectorAll('.lgl-plugin-bios-only').forEach(el => el.classList.remove('hidden'));
+        }
+        if (!res.hasSearchPlugin) return;
         installedSearchPluginAvailable = true;
         document.querySelectorAll('.lgl-plugin-search-only').forEach(el => el.classList.remove('hidden'));
         const providers = Array.isArray(res.providers) ? res.providers : [];
@@ -16558,6 +16567,9 @@
             } else if (item.status === 'missing' && item.fixAction === 'install-missing-cores') {
               actionBtn = `<button onclick="closeModal('modal-system-doctor'); openEmulatorConfigModal();" class="px-2.5 py-1 rounded bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-[10px] shrink-0">Core Installer</button>`;
             }
+            if (installedBiosPluginAvailable && item.category === 'bios' && item.status === 'missing') {
+              actionBtn += `<button onclick="findAndDownloadSingleBios('${escapeJsAttr(item.id)}')" class="px-2.5 py-1 rounded bg-cyan-600 hover:bg-cyan-500 text-white font-bold text-[10px] shrink-0"><i class="fa-solid fa-magnifying-glass mr-1"></i>Find &amp; Download BIOS</button>`;
+            }
             return `
               <div class="bg-slate-950/80 border border-slate-800/90 rounded-lg px-3 py-2 flex items-center justify-between gap-3 text-xs">
                 <div class="min-w-0">
@@ -16617,6 +16629,39 @@
         else setSysDocStatus(`Export failed: ${res?.error || 'Unknown error'}`, true);
       } catch (e) {
         setSysDocStatus(`Export failed: ${e.message}`, true);
+      }
+    }
+
+    async function runAutoProvisionAllBios() {
+      if (!ipcRenderer) return;
+      setSysDocStatus('Running optional Console BIOS Finder plugin (strict MD5 verified)...');
+      try {
+        const res = await ipcRenderer.invoke('auto-provision-all-bios', {});
+        if (res && res.success) {
+          setSysDocStatus(`BIOS Finder complete: ${res.before?.ready || 0}/${res.before?.total || 0} → ${res.after?.ready || 0}/${res.after?.total || 0} ready (+${res.after?.hleReady || 0} HLE), installed ${res.totalInstalled || 0}, synced ${res.totalSynced || 0}.`);
+        } else {
+          setSysDocStatus(`BIOS Finder note: ${(res?.errors || [res?.error || 'Could not resolve all targets']).join('; ')}`, true);
+        }
+        await openSystemDoctorModal(true);
+      } catch (e) {
+        setSysDocStatus(`BIOS Finder error: ${e.message}`, true);
+      }
+    }
+
+    async function findAndDownloadSingleBios(targetId) {
+      if (!ipcRenderer || !targetId) return;
+      setSysDocStatus(`Searching mirrors & verifying MD5 for ${targetId}...`);
+      try {
+        const res = await ipcRenderer.invoke('download-console-bios', { targetId });
+        if (res && res.success) {
+          const names = (res.installed || []).map(x => x.name || x).join(', ') || 'already installed';
+          setSysDocStatus(`Installed ${targetId}: ${names} (synced ${(res.synced || []).length})`);
+        } else {
+          setSysDocStatus(`Could not install ${targetId}: ${(res?.errors || [res?.error || 'No verified mirror matched']).join('; ')}`, true);
+        }
+        await openSystemDoctorModal(true);
+      } catch (e) {
+        setSysDocStatus(`Error: ${e.message}`, true);
       }
     }
 

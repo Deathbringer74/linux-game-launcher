@@ -110,7 +110,7 @@ Most Linux frontends force you to choose between a **desktop library manager**, 
 
 ### 5. Security & Optional Plugin Architecture
 - **Hardened Electron Host**: `nodeIntegration: false`, `contextIsolation: true`, `webSecurity: true`, external navigation lock, strict `Set`-allowlisted `preload.js` IPC bridge with dual-side V8 Promise GC pinning, full DOM XSS sanitization (`escapeHtml`, `escapeJsAttr`, `safeImgSrc`), symlink-safe save-root confinement, SSRF private/loopback/metadata IP blocking, and zero `{ shell: true }` process spawns.
-- **Bring-Your-Own-Games Core + Optional Plugins**: Zero copyrighted ROMs, keys, or commercial ROM-archive identifiers ship in this repository. Optional user-installed plugins placed under `${XDG_CONFIG_HOME:-$HOME/.config}/launchbox-linux/plugins/<plugin-id>/plugin.json` are discovered securely (with `realpath` path-traversal blocking) to extend search and batch-list workflows dynamically.
+- **Bring-Your-Own-Games Core + Optional Plugins**: Zero copyrighted ROMs, keys, or commercial ROM-archive identifiers ship in this repository. Optional user-installed plugins placed under `${XDG_CONFIG_HOME:-$HOME/.config}/launchbox-linux/plugins/<plugin-id>/plugin.json` are discovered securely (with `realpath` path-traversal blocking) to extend both catalog search (`"search"`) and automated console BIOS discovery (`"bios-finder"`).
 
 ---
 

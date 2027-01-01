@@ -303,7 +303,7 @@ ${XDG_CONFIG_HOME:-$HOME/.config}/launchbox-linux/plugins/<plugin-id>/
    }
    ```
 2. **Security Validation**: Every plugin's `entry` path is verified via `path.resolve()` + `fs.realpathSync()` to reside strictly inside its own plugin folder — blocking `../` path traversal and escaping symlinks.
-3. **Dynamic UI Activation**: Optional search controls and provider filters remain completely hidden in the UI unless a valid plugin declaring `"capabilities": ["search"]` is installed.
+3. **Dynamic UI Activation**: Optional search controls and BIOS-finder buttons remain completely hidden in the UI unless a valid plugin declaring `"capabilities": ["search"]` or `"capabilities": ["bios-finder"]` is installed.
 4. **Uninstall Anytime**: Delete the plugin directory from `~/.config/launchbox-linux/plugins/` and restart the launcher.
 
 ---
