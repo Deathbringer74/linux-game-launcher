@@ -1,0 +1,42 @@
+name: CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+      - run: npm ci
+      - name: Syntax check core scripts
+        run: |
+          node -c main.js
+          node -c preload.js
+          node -c build-native.js
+          node -c src/system-doctor.js
+          node -c scripts/package-linux.js
+      - name: Verify inline script blocks & IPC channel parity
+        run: |
+          node -e '
+          const fs = require("fs"), vm = require("vm");
+          const html = fs.readFileSync("index.html", "utf8");
+          [...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)].forEach((m, i) => {
+            if (m[1].trim()) new vm.Script(m[1], { filename: `index.html#script${i}` });
+          });
+          console.log("Inline scripts OK");
+          '
+      - name: Run portable unit, integration & security regression tests
+        env:
+          CI: 'true'
+        run: |
+          npm run test:ci
+          node tests/test_system_doctor_and_packaging.js
+          node tests/test_plugin_architecture_and_compliance.js

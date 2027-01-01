@@ -1,0 +1,28 @@
+# Dependencies & build output
+node_modules/
+dist/
+linux-game-launcher
+*.desktop
+
+# Python & caches
+__pycache__/
+*.pyc
+.cache/
+
+# Logs, archives, temp & personal data
+*.log
+*.tar.gz
+*.zip
+*.bundle
+*.part
+*.segments.json
+.env
+.env.*
+config/
+Emulators/
+ROMs/
+bios/
+Game Lists/
+backup/
+.DS_Store
+Thumbs.db

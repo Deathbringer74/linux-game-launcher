@@ -1,0 +1,50 @@
+app-id: io.github.Deathbringer74.LinuxGameLauncher
+runtime: org.freedesktop.Platform
+runtime-version: '24.08'
+sdk: org.freedesktop.Sdk
+base: org.electronjs.Electron2.BaseApp
+base-version: '24.08'
+command: linux-game-launcher
+finish-args:
+  - --share=ipc
+  - --share=network
+  - --socket=wayland
+  - --socket=fallback-x11
+  - --socket=pulseaudio
+  - --device=all
+  - --filesystem=home
+  - --filesystem=/mnt
+  - --filesystem=/run/media
+  - --filesystem=xdg-config/retroarch:rw
+  - --filesystem=xdg-config/PCSX2:rw
+  - --filesystem=xdg-config/rpcs3:rw
+  - --filesystem=xdg-data/duckstation:rw
+  - --filesystem=xdg-data/xemu:rw
+  - --talk-name=org.freedesktop.Flatpak
+modules:
+  - name: linux-game-launcher
+    buildsystem: simple
+    build-commands:
+      - mkdir -p /app/lib/linux-game-launcher /app/bin /app/share/applications /app/share/icons/hicolor/scalable/apps
+      - cp -a main.js preload.js index.html package.json arcade_database.json src assets /app/lib/linux-game-launcher/
+      - install -Dm644 assets/linux-game-launcher.svg /app/share/icons/hicolor/scalable/apps/io.github.Deathbringer74.LinuxGameLauncher.svg
+      - |
+        cat > /app/bin/linux-game-launcher <<'EOF'
+        #!/usr/bin/env bash
+        exec zypak-wrapper /app/main/electron /app/lib/linux-game-launcher "$@"
+        EOF
+        chmod 0755 /app/bin/linux-game-launcher
+      - |
+        cat > /app/share/applications/io.github.Deathbringer74.LinuxGameLauncher.desktop <<'EOF'
+        [Desktop Entry]
+        Name=Linux Game Launcher
+        Comment=Native Linux Game Launcher with 10-foot Couch Mode & System Doctor
+        Exec=linux-game-launcher %u
+        Icon=io.github.Deathbringer74.LinuxGameLauncher
+        Terminal=false
+        Type=Application
+        Categories=Game;Emulator;
+        EOF
+    sources:
+      - type: dir
+        path: ../..

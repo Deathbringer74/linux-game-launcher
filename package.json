@@ -1,0 +1,27 @@
+{
+  "name": "linux-game-launcher",
+  "version": "1.0.0",
+  "description": "Linux Game Launcher v1.0 - Native Linux Game Frontend",
+  "main": "main.js",
+  "bin": {
+    "linux-game-launcher": "./linux-game-launcher"
+  },
+  "scripts": {
+    "start": "electron .",
+    "couch-mode": "electron . --couch-mode",
+    "fullscreen": "electron . --fullscreen",
+    "windowed": "electron . --windowed",
+    "build-native": "node build-native.js",
+    "build:native": "node build-native.js",
+    "test": "bash tests/e2e/run_all.sh",
+    "test:ci": "node tests/e2e/test_xbox_e2e.js --tier=3 && node tests/e2e/test_xbox_e2e.js --tier=5",
+    "doctor": "node src/system-doctor.js",
+    "package:linux": "node scripts/package-linux.js",
+    "package:deb": "node scripts/package-linux.js --target=deb",
+    "package:appimage": "node scripts/package-linux.js --target=appimage",
+    "package:tarball": "node scripts/package-linux.js --target=tarball"
+  },
+  "devDependencies": {
+    "electron": "^31.7.7"
+  }
+}

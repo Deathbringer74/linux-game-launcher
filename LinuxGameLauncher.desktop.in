@@ -1,0 +1,18 @@
+[Desktop Entry]
+Name=Linux Game Launcher
+Comment=Native Linux Game Launcher with 10-foot Couch Mode & Multi-Mirror Finder
+Exec=@INSTALL_DIR@/launch-linux-game-launcher.sh %u
+Icon=linux-game-launcher
+Terminal=false
+Type=Application
+Categories=Game;Emulator;
+StartupWMClass=linux-game-launcher
+Actions=CouchMode;Doctor;
+
+[Desktop Action CouchMode]
+Name=Launch in Couch Mode
+Exec=@INSTALL_DIR@/launch-linux-game-launcher.sh --couch-mode
+
+[Desktop Action Doctor]
+Name=System & BIOS Readiness Doctor
+Exec=@INSTALL_DIR@/launch-linux-game-launcher.sh --doctor

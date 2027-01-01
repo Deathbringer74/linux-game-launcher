@@ -1,0 +1,67 @@
+# Maintainer: Linux Game Launcher Contributors
+pkgname=linux-game-launcher
+pkgver=1.0.0
+pkgrel=1
+pkgdesc="Native Linux Game Launcher with 10-foot Couch Mode, Multi-Mirror Finder & System/BIOS Doctor"
+arch=('x86_64')
+url="https://github.com/Deathbringer74/linux-game-launcher"
+license=('MIT')
+depends=(
+  'gtk3'
+  'nss'
+  'alsa-lib'
+  'libxss'
+  'unzip'
+  'p7zip'
+  'curl'
+  'xdg-utils'
+  'fuse2'
+)
+makedepends=('nodejs' 'npm')
+optdepends=(
+  'retroarch: Primary multi-system Libretro core host'
+  'vulkan-icd-loader: Hardware-accelerated Vulkan rendering for RPCS3, PCSX2, DuckStation & DXVK'
+  'lib32-vulkan-icd-loader: 32-bit Vulkan support for Steam & Proton Windows games'
+  'lib32-mesa: 32-bit OpenGL support for Steam & Proton Windows games'
+  'steam: Steam library import & Valve Proton runtime'
+  'wine: Standalone Windows .exe games'
+  'winetricks: Windows runtime dependency helper'
+  'gamescope: Micro-compositor for Couch Mode FSR upscaling & HDR'
+  'game-devices-udev: Non-root udev rules for Xbox, DualSense, Switch Pro & 8BitDo controllers'
+  'dolphin-emu: Nintendo GameCube & Wii emulator (+ dolphintool RVZ compression)'
+  'pcsx2: Sony PlayStation 2 emulator'
+  'mame-tools: chdman lossless disc compression'
+  'poppler: PDF game list imports & instruction manuals'
+  'unrar: Automatic .rar archive extraction'
+  'gamemode: Automatic CPU performance governor'
+  'mangohud: Vulkan/OpenGL FPS & frametime overlay'
+  'rsync: Cloud save synchronization'
+)
+source=("${pkgname}-${pkgver}.tar.gz::${url}/archive/refs/heads/main.tar.gz")
+sha256sums=('SKIP')
+
+build() {
+  cd "${srcdir}/${pkgname}-main"
+  npm ci
+  npm run build:native
+}
+
+package() {
+  cd "${srcdir}/${pkgname}-main"
+  install -dm755 "${pkgdir}/opt/${pkgname}" "${pkgdir}/usr/bin" \
+    "${pkgdir}/usr/share/applications" \
+    "${pkgdir}/usr/share/icons/hicolor/scalable/apps"
+
+  cp -a dist/${pkgname}/. "${pkgdir}/opt/${pkgname}/"
+  install -Dm644 assets/${pkgname}.svg "${pkgdir}/usr/share/icons/hicolor/scalable/apps/${pkgname}.svg"
+  install -Dm644 LICENSE "${pkgdir}/usr/share/licenses/${pkgname}/LICENSE"
+
+  cat > "${pkgdir}/usr/bin/${pkgname}" <<'EOF'
+#!/usr/bin/env bash
+exec /opt/linux-game-launcher/linux-game-launcher "$@"
+EOF
+  chmod 755 "${pkgdir}/usr/bin/${pkgname}"
+
+  sed "s|@INSTALL_DIR@/launch-linux-game-launcher.sh|/usr/bin/${pkgname}|g" \
+    LinuxGameLauncher.desktop.in > "${pkgdir}/usr/share/applications/${pkgname}.desktop"
+}
