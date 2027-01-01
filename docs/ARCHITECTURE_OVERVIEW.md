@@ -260,7 +260,7 @@ linux-game-launcher/
 ├── install-desktop-entry.sh     # Installs .desktop entries & scalable icon
 ├── LinuxGameLauncher.desktop.in # Desktop entry template
 ├── tests/                       # Automated E2E, security regression & adversarial verification suites
-└── docs/                        # Architecture overview, setup manuals & emulator research docs
+└── docs/                        # Illustrated USER_MANUAL.md, architecture overview & research docs
 ```
 
 ---
