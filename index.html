@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="en" class="h-full bg-slate-950 text-slate-100">
+<html lang="en" class="h-full bg-[#111318] text-[#eceff4]">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Linux Game Launcher v1.0</title>
+  <title>Linux Game Launcher v1.1</title>
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- FontAwesome Icons -->
@@ -31,11 +31,73 @@
     }
   </script>
   <style>
-    /* Custom Scrollbars */
+    :root {
+      --lgl-canvas: #111318;
+      --lgl-chrome: #161920;
+      --lgl-elevated: #1e222b;
+      --lgl-hover: #252a36;
+      --lgl-hairline: rgba(255, 255, 255, 0.07);
+      --lgl-hairline-strong: rgba(255, 255, 255, 0.12);
+      --lgl-ink: #eceff4;
+      --lgl-ink-muted: #8b93a6;
+      --lgl-accent: #3b82f6;
+      --lgl-accent-strong: #2563eb;
+    }
+
+    body {
+      font-family: 'Inter', system-ui, -apple-system, 'Cantarell', 'Noto Sans', sans-serif;
+    }
+
+    /* Calm native scrollbars */
     ::-webkit-scrollbar { width: 6px; height: 6px; }
-    ::-webkit-scrollbar-track { background: #0f172a; }
-    ::-webkit-scrollbar-thumb { background: #334155; border-radius: 4px; }
-    ::-webkit-scrollbar-thumb:hover { background: #e63946; }
+    ::-webkit-scrollbar-track { background: var(--lgl-canvas); }
+    ::-webkit-scrollbar-thumb { background: #2b3140; border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: var(--lgl-accent); }
+
+    /* Surfaces & Popovers */
+    .lgl-surface-canvas { background-color: var(--lgl-canvas); }
+    .lgl-surface-chrome { background-color: var(--lgl-chrome); }
+    .lgl-surface-elevated { background-color: var(--lgl-elevated); }
+    .lgl-hairline-b { border-bottom: 1px solid var(--lgl-hairline); }
+    .lgl-hairline-r { border-right: 1px solid var(--lgl-hairline); }
+    .lgl-hairline-l { border-left: 1px solid var(--lgl-hairline); }
+    .lgl-hairline-t { border-top: 1px solid var(--lgl-hairline); }
+    .lgl-popover {
+      background: #1a1e27;
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      box-shadow: 0 20px 44px rgba(0, 0, 0, 0.55);
+      border-radius: 12px;
+    }
+    .lgl-card-selected {
+      border-color: rgba(59, 130, 246, 0.9) !important;
+      box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.55), 0 12px 28px rgba(0, 0, 0, 0.45);
+    }
+
+    /* LaunchBox-style bottom Cover Zoom slider */
+    #cover-zoom-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 96px;
+      height: 4px;
+      background: rgba(255, 255, 255, 0.14);
+      border-radius: 999px;
+      outline: none;
+      cursor: pointer;
+    }
+    #cover-zoom-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 12px;
+      height: 12px;
+      border-radius: 999px;
+      background: #eceff4;
+      border: 2px solid var(--lgl-accent-strong);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.5);
+      transition: transform 0.12s ease;
+    }
+    #cover-zoom-slider::-webkit-slider-thumb:hover {
+      transform: scale(1.15);
+    }
 
     /* Wheel Perspective Effects */
     .wheel-container {
@@ -154,7 +216,7 @@
     }
   </style>
 </head>
-<body class="h-full font-sans antialiased select-none overflow-hidden bg-slate-950 text-slate-100" id="app-body">
+<body class="h-full antialiased select-none overflow-hidden bg-[#111318] text-[#eceff4]" id="app-body">
 
   <!-- ==================== MAIN CONTAINER ==================== -->
   <div id="app" class="h-full flex flex-col relative">
@@ -187,712 +249,360 @@
 
     <!-- ==================== TOP NAVIGATION / HEADER (DESKTOP MODE) ==================== -->
     <!-- ==================== TOP NAVIGATION / HEADER (DESKTOP MODE) ==================== -->
-    <header id="desktop-header" class="bg-slate-900/98 border-b border-slate-800 flex flex-col z-30 backdrop-blur-md shrink-0 select-none">
-      
-      <!-- TIER 1: CLASSIC LAUNCHBOX MENUBAR -->
-      <div class="px-3 py-1.5 border-b border-slate-800/80 flex flex-wrap items-center justify-between gap-2 bg-slate-950/60 text-xs overflow-visible">
-        <div class="flex flex-wrap items-center gap-0.5 whitespace-nowrap">
-          <!-- App Logo -->
-          <div class="flex items-center space-x-2 mr-2 cursor-pointer shrink-0" onclick="resetFilters()">
-            <div class="w-6 h-6 rounded bg-gradient-to-br from-red-600 to-arch-blue flex items-center justify-center text-white font-black text-[11px] shadow">
-              LGL
-            </div>
-            <span class="font-black text-slate-200 tracking-wider text-xs hidden xl:inline">Linux Game Launcher <span class="text-[9px] px-1 py-0.2 rounded bg-red-600/30 text-red-400 font-bold border border-red-500/30">v1.0</span></span>
+    <header id="desktop-header" class="h-[52px] px-4 bg-[#161920] border-b border-white/[0.07] flex items-center justify-between gap-3 z-30 shrink-0 select-none">
+
+      <!-- Left Cluster: Brand + Library & Tools Popovers -->
+      <div class="flex items-center gap-1 shrink-0">
+        <button onclick="resetFilters()" class="flex items-center gap-2.5 pr-2.5 py-1 rounded-lg hover:bg-white/[0.05] transition text-left" title="Reset filters and show all games">
+          <div class="w-7 h-7 rounded-lg bg-[#2563eb] flex items-center justify-center text-white font-bold text-[10px] tracking-tight shadow-sm">
+            LGL
           </div>
+          <span class="font-semibold text-[#eceff4] text-[13px] tracking-[-0.01em] hidden lg:inline">Linux Game Launcher</span>
+        </button>
 
-          <!-- MENUS -->
-          <!-- 1. MENU -->
-          <div class="relative group dropdown-menu-container shrink-0">
-            <button class="px-2.5 py-1 rounded hover:bg-slate-800 text-slate-300 hover:text-white font-bold transition flex items-center space-x-1 whitespace-nowrap" onclick="toggleMenuDropdown('dropdown-menu-app')">
-              <span>MENU</span>
-              <i class="fa-solid fa-chevron-down text-[9px] opacity-70"></i>
-            </button>
-            <div id="dropdown-menu-app" class="dropdown-flyout hidden absolute top-full left-0 mt-1 w-60 bg-slate-900 border border-slate-700 rounded-xl shadow-2xl py-1.5 z-50 text-xs divide-y divide-slate-800">
-              <div class="py-1">
-                <button onclick="openAddGameModal(); closeAllDropdowns();" class="w-full text-left px-3 py-1.5 hover:bg-red-600/20 hover:text-white text-slate-300 flex items-center justify-between">
-                  <span class="flex items-center space-x-2"><i class="fa-solid fa-plus text-arch-blue w-4 text-center"></i> <span>Add New Game...</span></span>
-                  <span class="text-[10px] text-slate-500 font-mono">Insert</span>
-                </button>
-                <button onclick="openLibraryScannerModal(); closeAllDropdowns();" class="w-full text-left px-3 py-1.5 hover:bg-red-600/20 hover:text-white text-slate-300 flex items-center justify-between">
-                  <span class="flex items-center space-x-2"><i class="fa-solid fa-bolt text-red-400 w-4 text-center"></i> <span>Scan ROM & Platform Data...</span></span>
-                </button>
-                <button onclick="openImportModal(); closeAllDropdowns();" class="w-full text-left px-3 py-1.5 hover:bg-red-600/20 hover:text-white text-slate-300 flex items-center justify-between">
-                  <span class="flex items-center space-x-2"><i class="fa-solid fa-file-import text-amber-400 w-4 text-center"></i> <span>Import LaunchBox XML...</span></span>
-                </button>
-                <button onclick="openSteamModal(); closeAllDropdowns();" class="w-full text-left px-3 py-1.5 hover:bg-red-600/20 hover:text-white text-slate-300 flex items-center justify-between">
-                  <span class="flex items-center space-x-2"><i class="fa-brands fa-steam text-blue-400 w-4 text-center"></i> <span>Import Steam Library...</span></span>
-                </button>
-                <button onclick="openGameDownloaderModal(); closeAllDropdowns();" class="lgl-plugin-search-only hidden w-full text-left px-3 py-1.5 hover:bg-red-600/20 hover:text-white text-slate-300 flex items-center justify-between">
-                  <span class="flex items-center space-x-2"><i class="fa-solid fa-cloud-arrow-down text-emerald-400 w-4 text-center"></i> <span>Search Plugin Downloader...</span></span>
-                </button>
-              </div>
-              <div class="py-1">
-                <button onclick="switchToCouchMode(); closeAllDropdowns();" class="w-full text-left px-3 py-1.5 hover:bg-red-600/20 hover:text-white text-slate-300 flex items-center justify-between">
-                  <span class="flex items-center space-x-2"><i class="fa-solid fa-couch text-red-400 w-4 text-center"></i> <span class="font-bold text-red-400">Couch Mode (10-Foot UI)</span></span>
-                  <span class="text-[10px] text-slate-500 font-mono">F12</span>
-                </button>
-                <button onclick="selectRandomGame(); closeAllDropdowns();" class="w-full text-left px-3 py-1.5 hover:bg-red-600/20 hover:text-white text-slate-300 flex items-center justify-between">
-                  <span class="flex items-center space-x-2"><i class="fa-solid fa-dice text-purple-400 w-4 text-center"></i> <span>Select Random Game</span></span>
-                  <span class="text-[10px] text-slate-500 font-mono">Ctrl+R</span>
-                </button>
-              </div>
-              <div class="py-1">
-                <button onclick="openConfigFolder(); closeAllDropdowns();" class="w-full text-left px-3 py-1.5 hover:bg-red-600/20 hover:text-white text-slate-300 flex items-center space-x-2">
-                  <i class="fa-solid fa-folder-open text-slate-400 w-4 text-center"></i> <span>Open App Data Directory</span>
-                </button>
-                <button onclick="location.reload();" class="w-full text-left px-3 py-1.5 hover:bg-red-600/20 hover:text-white text-slate-300 flex items-center justify-between">
-                  <span class="flex items-center space-x-2"><i class="fa-solid fa-arrows-rotate text-cyan-400 w-4 text-center"></i> <span>Restart Launcher</span></span>
-                  <span class="text-[10px] text-slate-500 font-mono">Ctrl+Shift+R</span>
-                </button>
-                <button onclick="window.close();" class="w-full text-left px-3 py-1.5 hover:bg-red-600/30 text-red-400 hover:text-white flex items-center space-x-2">
-                  <i class="fa-solid fa-power-off text-red-400 w-4 text-center"></i> <span>Exit</span>
-                </button>
-              </div>
-            </div>
-          </div>
+        <div class="h-4 w-px bg-white/[0.08] mx-1 hidden sm:block"></div>
 
-          <!-- 2. TOOLS -->
-          <div class="relative group dropdown-menu-container">
-            <button class="px-2.5 py-1 rounded hover:bg-slate-800 text-slate-300 hover:text-white font-bold transition flex items-center space-x-1" onclick="toggleMenuDropdown('dropdown-menu-tools')">
-              <span>TOOLS</span>
-              <i class="fa-solid fa-chevron-down text-[9px] opacity-70"></i>
-            </button>
-            <div id="dropdown-menu-tools" class="dropdown-flyout hidden absolute top-full left-0 mt-1 w-64 bg-slate-900 border border-slate-700 rounded-xl shadow-2xl py-1.5 z-50 text-xs divide-y divide-slate-800">
-              <div class="py-1">
-                <div class="px-3 py-1 text-[10px] font-black uppercase tracking-wider text-slate-500">Import & Acquisition</div>
-                <button onclick="openBatchScraperModal(); closeAllDropdowns();" class="w-full text-left px-3 py-1.5 hover:bg-slate-800 text-cyan-300 font-semibold flex items-center space-x-2">
-                  <i class="fa-solid fa-cloud-arrow-down text-cyan-400 w-4 text-center"></i> <span>Download Box Art &amp; Media...</span>
-                </button>
-                <button onclick="openAddGameModal(); closeAllDropdowns();" class="w-full text-left px-3 py-1.5 hover:bg-slate-800 text-slate-300 flex items-center space-x-2">
-                  <i class="fa-solid fa-file-circle-plus text-arch-blue w-4 text-center"></i> <span>ROM Files & Folders...</span>
-                </button>
-                <button onclick="openImportModal(); closeAllDropdowns();" class="w-full text-left px-3 py-1.5 hover:bg-slate-800 text-slate-300 flex items-center space-x-2">
-                  <i class="fa-solid fa-file-code text-amber-400 w-4 text-center"></i> <span>LaunchBox XML Platform...</span>
-                </button>
-                <button onclick="openSteamModal(); closeAllDropdowns();" class="w-full text-left px-3 py-1.5 hover:bg-slate-800 text-slate-300 flex items-center space-x-2">
-                  <i class="fa-brands fa-steam text-blue-400 w-4 text-center"></i> <span>Steam Library & Deck Grid...</span>
-                </button>
-                <button onclick="openGameDownloaderModal(); closeAllDropdowns();" class="lgl-plugin-search-only hidden w-full text-left px-3 py-1.5 hover:bg-slate-800 text-slate-300 flex items-center space-x-2">
-                  <i class="fa-solid fa-cloud-arrow-down text-emerald-400 w-4 text-center"></i> <span>Search Plugin Downloader...</span>
-                </button>
-                <button onclick="openGameRequestsModal(); closeAllDropdowns();" class="lgl-plugin-search-only hidden w-full text-left px-3 py-1.5 hover:bg-slate-800 text-slate-300 flex items-center space-x-2">
-                  <i class="fa-solid fa-list-check text-cyan-400 w-4 text-center"></i> <span>Batch List Search Plugin...</span>
-                </button>
-              </div>
-
-              <div class="py-1">
-                <div class="px-3 py-1 text-[10px] font-black uppercase tracking-wider text-slate-500">Manage & Emulation</div>
-                <button onclick="openGamepadStudioModal(); closeAllDropdowns();" class="w-full text-left px-3 py-1.5 hover:bg-slate-800 text-blue-300 font-semibold flex items-center space-x-2">
-                  <i class="fa-solid fa-gamepad text-blue-400 w-4 text-center"></i> <span>Controller Configuration &amp; Gamepad Lab...</span>
-                </button>
-                <button onclick="openEmulatorConfigModal(); closeAllDropdowns();" class="w-full text-left px-3 py-1.5 hover:bg-slate-800 text-slate-300 flex items-center space-x-2">
-                  <i class="fa-solid fa-microchip text-emerald-400 w-4 text-center"></i> <span>Platforms &amp; Libretro Cores...</span>
-                </button>
-                <button onclick="openPerformanceModal(); closeAllDropdowns();" class="w-full text-left px-3 py-1.5 hover:bg-slate-800 text-slate-300 flex items-center space-x-2">
-                  <i class="fa-solid fa-gauge-high text-amber-400 w-4 text-center"></i> <span>FPS & Hardware Tuning Lab...</span>
-                </button>
-                <button onclick="openStrategyGuideBook(selectedGameId || (games[0] && games[0].id), 'walkthrough'); closeAllDropdowns();" class="w-full text-left px-3 py-1.5 hover:bg-slate-800 text-slate-300 flex items-center space-x-2">
-                  <i class="fa-solid fa-book-open text-amber-400 w-4 text-center"></i> <span>3D Strategy Guides & Manuals...</span>
-                </button>
-                <button onclick="openAiBoxArtModal(selectedGameId || (games[0] && games[0].id)); closeAllDropdowns();" class="w-full text-left px-3 py-1.5 hover:bg-slate-800 text-slate-300 flex items-center space-x-2">
-                  <i class="fa-solid fa-wand-magic-sparkles text-purple-400 w-4 text-center"></i> <span>Cover Art Studio & Uploader...</span>
-                </button>
-              </div>
-
-              <div class="py-1">
-                <div class="px-3 py-1 text-[10px] font-black uppercase tracking-wider text-slate-500">Audits & Online</div>
-                <button onclick="openAuditModal(); closeAllDropdowns();" class="w-full text-left px-3 py-1.5 hover:bg-slate-800 text-slate-300 flex items-center space-x-2">
-                  <i class="fa-solid fa-list-check text-cyan-400 w-4 text-center"></i> <span>Audit Library (Readiness & Art)...</span>
-                </button>
-                <button onclick="openVoiceChatModal(); closeAllDropdowns();" class="w-full text-left px-3 py-1.5 hover:bg-slate-800 text-indigo-300 font-semibold flex items-center space-x-2">
-                  <i class="fa-solid fa-headset text-indigo-400 w-4 text-center"></i> <span>Voice Chat &amp; Discord RPC...</span>
-                </button>
-                <button onclick="scanRetroAchievements(); closeAllDropdowns();" class="w-full text-left px-3 py-1.5 hover:bg-slate-800 text-slate-300 flex items-center space-x-2">
-                  <i class="fa-solid fa-trophy text-amber-400 w-4 text-center"></i> <span>Scan RetroAchievements...</span>
-                </button>
-                <button onclick="openSavesBackupModal(); closeAllDropdowns();" class="w-full text-left px-3 py-1.5 hover:bg-slate-800 text-slate-300 flex items-center space-x-2">
-                  <i class="fa-solid fa-floppy-disk text-purple-400 w-4 text-center"></i> <span>Saves & Backup Snapshots...</span>
-                </button>
-                <button onclick="cleanMediaCache(); closeAllDropdowns();" class="w-full text-left px-3 py-1.5 hover:bg-slate-800 text-slate-300 flex items-center space-x-2">
-                  <i class="fa-solid fa-broom text-red-400 w-4 text-center"></i> <span>Clean Up Media Cache...</span>
-                </button>
-              </div>
-
-              <div class="py-1">
-                <button onclick="openSettingsModal(); closeAllDropdowns();" class="w-full text-left px-3 py-1.5 hover:bg-red-600/20 hover:text-white text-slate-200 font-bold flex items-center justify-between">
-                  <span class="flex items-center space-x-2"><i class="fa-solid fa-sliders text-slate-400 w-4 text-center"></i> <span>Options & Preferences...</span></span>
-                  <span class="text-[10px] text-slate-500 font-mono">Ctrl+,</span>
-                </button>
-              </div>
-            </div>
-          </div>
-
-          <!-- 3. VIEW -->
-          <div class="relative group dropdown-menu-container">
-            <button class="px-2.5 py-1 rounded hover:bg-slate-800 text-slate-300 hover:text-white font-bold transition flex items-center space-x-1" onclick="toggleMenuDropdown('dropdown-menu-view')">
-              <span>VIEW</span>
-              <i class="fa-solid fa-chevron-down text-[9px] opacity-70"></i>
-            </button>
-            <div id="dropdown-menu-view" class="dropdown-flyout hidden absolute top-full left-0 mt-1 w-56 bg-slate-900 border border-slate-700 rounded-xl shadow-2xl py-1.5 z-50 text-xs divide-y divide-slate-800">
-              <div class="py-1">
-                <div class="px-3 py-1 text-[10px] font-black uppercase tracking-wider text-slate-500">Display Sub-Views</div>
-                <button onclick="setDesktopSubView('grid'); closeAllDropdowns();" class="w-full text-left px-3 py-1.5 hover:bg-slate-800 text-slate-300 flex items-center justify-between">
-                  <span class="flex items-center space-x-2"><i class="fa-solid fa-grip-vertical text-red-400 w-4 text-center"></i> <span>Grid View</span></span>
-                  <span id="check-view-grid" class="text-red-400 text-xs"><i class="fa-solid fa-check"></i></span>
-                </button>
-                <button onclick="setDesktopSubView('wall'); closeAllDropdowns();" class="w-full text-left px-3 py-1.5 hover:bg-slate-800 text-slate-300 flex items-center justify-between">
-                  <span class="flex items-center space-x-2"><i class="fa-solid fa-border-all text-amber-400 w-4 text-center"></i> <span>Cover Wall View</span></span>
-                  <span id="check-view-wall" class="text-amber-400 text-xs hidden"><i class="fa-solid fa-check"></i></span>
-                </button>
-                <button onclick="setDesktopSubView('list'); closeAllDropdowns();" class="w-full text-left px-3 py-1.5 hover:bg-slate-800 text-slate-300 flex items-center justify-between">
-                  <span class="flex items-center space-x-2"><i class="fa-solid fa-list text-arch-blue w-4 text-center"></i> <span>Detailed List View</span></span>
-                  <span id="check-view-list" class="text-arch-blue text-xs hidden"><i class="fa-solid fa-check"></i></span>
-                </button>
-              </div>
-
-              <div class="py-1">
-                <div class="px-3 py-1 text-[10px] font-black uppercase tracking-wider text-slate-500">Show / Hide Filters</div>
-                <button onclick="toggleBadgesVisible(); closeAllDropdowns();" class="w-full text-left px-3 py-1.5 hover:bg-slate-800 text-slate-300 flex items-center justify-between">
-                  <span class="flex items-center space-x-2"><i class="fa-solid fa-tags text-emerald-400 w-4 text-center"></i> <span>Show Badges on Cards</span></span>
-                  <span id="check-show-badges" class="text-emerald-400 text-xs"><i class="fa-solid fa-check"></i></span>
-                </button>
-                <button onclick="filterBySpecial('missing_art'); closeAllDropdowns();" class="w-full text-left px-3 py-1.5 hover:bg-slate-800 text-slate-300 flex items-center space-x-2">
-                  <i class="fa-solid fa-image text-slate-500 w-4 text-center"></i> <span>Missing Front Box-Art</span>
-                </button>
-                <button onclick="filterBySpecial('missing_manual'); closeAllDropdowns();" class="w-full text-left px-3 py-1.5 hover:bg-slate-800 text-slate-300 flex items-center space-x-2">
-                  <i class="fa-solid fa-book text-slate-500 w-4 text-center"></i> <span>Missing User Manual</span>
-                </button>
-                <button onclick="filterBySpecial('has_ra'); closeAllDropdowns();" class="w-full text-left px-3 py-1.5 hover:bg-slate-800 text-slate-300 flex items-center space-x-2">
-                  <i class="fa-solid fa-trophy text-amber-400 w-4 text-center"></i> <span>RetroAchievements Ready</span>
-                </button>
-              </div>
-
-              <div class="py-1">
-                <div class="px-3 py-1 text-[10px] font-black uppercase tracking-wider text-slate-500">Audio & Media</div>
-                <button onclick="toggleBgm(); closeAllDropdowns();" class="w-full text-left px-3 py-1.5 hover:bg-slate-800 text-slate-300 flex items-center justify-between">
-                  <span class="flex items-center space-x-2"><i class="fa-solid fa-music text-purple-400 w-4 text-center"></i> <span>Ambient Synth BGM</span></span>
-                  <span id="check-bgm-active" class="text-purple-400 text-xs hidden"><i class="fa-solid fa-check"></i></span>
-                </button>
-                <button onclick="toggleSoundEffects(); closeAllDropdowns();" class="w-full text-left px-3 py-1.5 hover:bg-slate-800 text-slate-300 flex items-center justify-between">
-                  <span class="flex items-center space-x-2"><i class="fa-solid fa-volume-high text-cyan-400 w-4 text-center"></i> <span>UI Sound Effects</span></span>
-                  <span id="check-sfx-active" class="text-cyan-400 text-xs"><i class="fa-solid fa-check"></i></span>
-                </button>
-                <button onclick="refreshAllMediaCache(); closeAllDropdowns();" class="w-full text-left px-3 py-1.5 hover:bg-slate-800 text-slate-300 flex items-center space-x-2">
-                  <i class="fa-solid fa-rotate text-slate-400 w-4 text-center"></i> <span>Refresh Artwork Cache</span>
-                </button>
-              </div>
-            </div>
-          </div>
-
-          <!-- 4. ARRANGE BY -->
-          <div class="relative group dropdown-menu-container">
-            <button class="px-2.5 py-1 rounded hover:bg-slate-800 text-slate-300 hover:text-white font-bold transition flex items-center space-x-1" onclick="toggleMenuDropdown('dropdown-menu-arrange')">
-              <span>ARRANGE BY</span>
-              <i class="fa-solid fa-chevron-down text-[9px] opacity-70"></i>
-            </button>
-            <div id="dropdown-menu-arrange" class="dropdown-flyout hidden absolute top-full left-0 mt-1 w-56 bg-slate-900 border border-slate-700 rounded-xl shadow-2xl py-1.5 z-50 text-xs max-h-[460px] overflow-y-auto">
-              <div class="px-3 py-1 text-[10px] font-black uppercase tracking-wider text-slate-500">Sort & Order Library</div>
-              <button onclick="setArrangeBy('title_asc'); closeAllDropdowns();" class="w-full text-left px-3 py-1.5 hover:bg-slate-800 text-slate-300 flex items-center justify-between">
-                <span>Title (A - Z)</span>
-                <span id="check-sort-title_asc" class="text-red-400 text-xs"><i class="fa-solid fa-check"></i></span>
+        <!-- Library Popover -->
+        <div class="relative dropdown-menu-container">
+          <button onclick="toggleMenuDropdown('dropdown-menu-app')" class="px-2.5 py-1.5 rounded-lg hover:bg-white/[0.06] text-[#c7cedd] hover:text-white text-[13px] font-medium transition flex items-center gap-1.5">
+            <span>Library</span>
+            <span id="header-dl-badge" class="hidden px-1.5 py-0.2 rounded-full bg-[#2563eb] text-white text-[10px] font-semibold">0</span>
+            <i class="fa-solid fa-chevron-down text-[9px] opacity-60"></i>
+          </button>
+          <div id="dropdown-menu-app" class="dropdown-flyout hidden absolute top-full left-0 mt-1.5 w-64 lgl-popover py-1.5 z-50 text-[12px] divide-y divide-white/[0.07]">
+            <div class="py-1">
+              <div class="px-3 py-1 text-[11px] font-medium text-[#6d7588]">Add &amp; import</div>
+              <button onclick="openAddGameModal(); closeAllDropdowns();" class="w-full text-left px-3 py-1.5 hover:bg-white/[0.06] text-[#dce1ec] flex items-center justify-between">
+                <span class="flex items-center gap-2.5"><i class="fa-solid fa-plus text-[#8b93a6] w-4 text-center"></i><span>Add game manually...</span></span>
+                <span class="text-[10px] text-[#6d7588]">Insert</span>
               </button>
-              <button onclick="setArrangeBy('title_desc'); closeAllDropdowns();" class="w-full text-left px-3 py-1.5 hover:bg-slate-800 text-slate-300 flex items-center justify-between">
-                <span>Title (Z - A)</span>
-                <span id="check-sort-title_desc" class="text-red-400 text-xs hidden"><i class="fa-solid fa-check"></i></span>
+              <button onclick="openLibraryScannerModal(); closeAllDropdowns();" class="w-full text-left px-3 py-1.5 hover:bg-white/[0.06] text-[#dce1ec] flex items-center gap-2.5">
+                <i class="fa-solid fa-folder-tree text-[#8b93a6] w-4 text-center"></i><span>Scan ROM &amp; prefix folders...</span>
               </button>
-              <button onclick="setArrangeBy('date_added_desc'); closeAllDropdowns();" class="w-full text-left px-3 py-1.5 hover:bg-slate-800 text-slate-300 flex items-center justify-between">
-                <span>Date Added (Newest)</span>
-                <span id="check-sort-date_added_desc" class="text-red-400 text-xs hidden"><i class="fa-solid fa-check"></i></span>
+              <button onclick="openImportModal(); closeAllDropdowns();" class="w-full text-left px-3 py-1.5 hover:bg-white/[0.06] text-[#dce1ec] flex items-center gap-2.5">
+                <i class="fa-solid fa-file-import text-[#8b93a6] w-4 text-center"></i><span>Import LaunchBox XML...</span>
               </button>
-              <button onclick="setArrangeBy('release_desc'); closeAllDropdowns();" class="w-full text-left px-3 py-1.5 hover:bg-slate-800 text-slate-300 flex items-center justify-between">
-                <span>Release Year (Newest)</span>
-                <span id="check-sort-release_desc" class="text-red-400 text-xs hidden"><i class="fa-solid fa-check"></i></span>
+              <button onclick="openSteamModal(); closeAllDropdowns();" class="w-full text-left px-3 py-1.5 hover:bg-white/[0.06] text-[#dce1ec] flex items-center gap-2.5">
+                <i class="fa-brands fa-steam text-[#8b93a6] w-4 text-center"></i><span>Steam &amp; Steam Deck hub...</span>
               </button>
-              <button onclick="setArrangeBy('release_asc'); closeAllDropdowns();" class="w-full text-left px-3 py-1.5 hover:bg-slate-800 text-slate-300 flex items-center justify-between">
-                <span>Release Year (Oldest)</span>
-                <span id="check-sort-release_asc" class="text-red-400 text-xs hidden"><i class="fa-solid fa-check"></i></span>
+              <button onclick="openPcStoresModal(); closeAllDropdowns();" class="w-full text-left px-3 py-1.5 hover:bg-white/[0.06] text-[#dce1ec] flex items-center gap-2.5">
+                <i class="fa-brands fa-linux text-[#8b93a6] w-4 text-center"></i><span>PC stores (Heroic, GOG, Lutris)</span>
               </button>
-              <button onclick="setArrangeBy('rating_desc'); closeAllDropdowns();" class="w-full text-left px-3 py-1.5 hover:bg-slate-800 text-slate-300 flex items-center justify-between">
-                <span>Rating (Highest First)</span>
-                <span id="check-sort-rating_desc" class="text-red-400 text-xs hidden"><i class="fa-solid fa-check"></i></span>
+              <button onclick="openGameDownloaderModal(); closeAllDropdowns();" class="lgl-plugin-search-only hidden w-full text-left px-3 py-1.5 hover:bg-white/[0.06] text-[#dce1ec] flex items-center justify-between">
+                <span class="flex items-center gap-2.5"><i class="fa-solid fa-cloud-arrow-down text-blue-400 w-4 text-center"></i><span>Search plugin downloader...</span></span>
+                <span class="text-[10px] text-[#6d7588]">Plugin</span>
               </button>
-              <button onclick="setArrangeBy('play_count_desc'); closeAllDropdowns();" class="w-full text-left px-3 py-1.5 hover:bg-slate-800 text-slate-300 flex items-center justify-between">
-                <span>Play Count (Most Played)</span>
-                <span id="check-sort-play_count_desc" class="text-red-400 text-xs hidden"><i class="fa-solid fa-check"></i></span>
-              </button>
-              <button onclick="setArrangeBy('play_time_desc'); closeAllDropdowns();" class="w-full text-left px-3 py-1.5 hover:bg-slate-800 text-slate-300 flex items-center justify-between">
-                <span>Play Time (Longest Played)</span>
-                <span id="check-sort-play_time_desc" class="text-red-400 text-xs hidden"><i class="fa-solid fa-check"></i></span>
-              </button>
-              <button onclick="setArrangeBy('last_played_desc'); closeAllDropdowns();" class="w-full text-left px-3 py-1.5 hover:bg-slate-800 text-slate-300 flex items-center justify-between">
-                <span>Last Played (Recent)</span>
-                <span id="check-sort-last_played_desc" class="text-red-400 text-xs hidden"><i class="fa-solid fa-check"></i></span>
-              </button>
-              <button onclick="setArrangeBy('platform_asc'); closeAllDropdowns();" class="w-full text-left px-3 py-1.5 hover:bg-slate-800 text-slate-300 flex items-center justify-between">
-                <span>Platform Name</span>
-                <span id="check-sort-platform_asc" class="text-red-400 text-xs hidden"><i class="fa-solid fa-check"></i></span>
-              </button>
-              <button onclick="setArrangeBy('developer_asc'); closeAllDropdowns();" class="w-full text-left px-3 py-1.5 hover:bg-slate-800 text-slate-300 flex items-center justify-between">
-                <span>Developer</span>
-                <span id="check-sort-developer_asc" class="text-red-400 text-xs hidden"><i class="fa-solid fa-check"></i></span>
-              </button>
-              <button onclick="setArrangeBy('genre_asc'); closeAllDropdowns();" class="w-full text-left px-3 py-1.5 hover:bg-slate-800 text-slate-300 flex items-center justify-between">
-                <span>Genre</span>
-                <span id="check-sort-genre_asc" class="text-red-400 text-xs hidden"><i class="fa-solid fa-check"></i></span>
-              </button>
-              <button onclick="setArrangeBy('favorite_first'); closeAllDropdowns();" class="w-full text-left px-3 py-1.5 hover:bg-slate-800 text-slate-300 flex items-center justify-between">
-                <span>Favorites First</span>
-                <span id="check-sort-favorite_first" class="text-red-400 text-xs hidden"><i class="fa-solid fa-check"></i></span>
+              <button onclick="openGameRequestsModal(); closeAllDropdowns();" class="lgl-plugin-search-only hidden w-full text-left px-3 py-1.5 hover:bg-white/[0.06] text-[#dce1ec] flex items-center justify-between">
+                <span class="flex items-center gap-2.5"><i class="fa-solid fa-list-check text-blue-400 w-4 text-center"></i><span>Batch list search plugin...</span></span>
+                <span class="text-[10px] text-[#6d7588]">Plugin</span>
               </button>
             </div>
-          </div>
-
-          <!-- 5. IMAGE GROUP -->
-          <div class="relative group dropdown-menu-container">
-            <button class="px-2.5 py-1 rounded hover:bg-slate-800 text-slate-300 hover:text-white font-bold transition flex items-center space-x-1" onclick="toggleMenuDropdown('dropdown-menu-imagegroup')">
-              <span>IMAGE GROUP</span>
-              <i class="fa-solid fa-chevron-down text-[9px] opacity-70"></i>
-            </button>
-            <div id="dropdown-menu-imagegroup" class="dropdown-flyout hidden absolute top-full left-0 mt-1 w-56 bg-slate-900 border border-slate-700 rounded-xl shadow-2xl py-1.5 z-50 text-xs">
-              <div class="px-3 py-1 text-[10px] font-black uppercase tracking-wider text-slate-500">Box & Media Type</div>
-              <button onclick="setImageGroup('boxes'); closeAllDropdowns();" class="w-full text-left px-3 py-1.5 hover:bg-slate-800 text-slate-300 flex items-center justify-between">
-                <span>Boxes (2D Front)</span>
-                <span id="check-img-boxes" class="text-red-400 text-xs"><i class="fa-solid fa-check"></i></span>
+            <div class="py-1">
+              <div class="px-3 py-1 text-[11px] font-medium text-[#6d7588]">Quick actions</div>
+              <button onclick="selectRandomGame(); closeAllDropdowns();" class="w-full text-left px-3 py-1.5 hover:bg-white/[0.06] text-[#dce1ec] flex items-center justify-between">
+                <span class="flex items-center gap-2.5"><i class="fa-solid fa-dice text-[#8b93a6] w-4 text-center"></i><span>Pick random game</span></span>
+                <span class="text-[10px] text-[#6d7588]">Ctrl+R</span>
               </button>
-              <button onclick="setImageGroup('3d_boxes'); closeAllDropdowns();" class="w-full text-left px-3 py-1.5 hover:bg-slate-800 text-slate-300 flex items-center justify-between">
-                <span>3D Boxes</span>
-                <span id="check-img-3d_boxes" class="text-red-400 text-xs hidden"><i class="fa-solid fa-check"></i></span>
+              <button onclick="toggleWindowFullscreen(); closeAllDropdowns();" class="w-full text-left px-3 py-1.5 hover:bg-white/[0.06] text-[#dce1ec] flex items-center justify-between">
+                <span class="flex items-center gap-2.5"><i class="fa-solid fa-expand text-[#8b93a6] w-4 text-center"></i><span>Toggle fullscreen</span></span>
+                <span class="text-[10px] text-[#6d7588]">F11</span>
               </button>
-              <button onclick="setImageGroup('box_backs'); closeAllDropdowns();" class="w-full text-left px-3 py-1.5 hover:bg-slate-800 text-slate-300 flex items-center justify-between">
-                <span>Box Backs</span>
-                <span id="check-img-box_backs" class="text-red-400 text-xs hidden"><i class="fa-solid fa-check"></i></span>
-              </button>
-              <button onclick="setImageGroup('carts'); closeAllDropdowns();" class="w-full text-left px-3 py-1.5 hover:bg-slate-800 text-slate-300 flex items-center justify-between">
-                <span>Cartridges / Discs</span>
-                <span id="check-img-carts" class="text-red-400 text-xs hidden"><i class="fa-solid fa-check"></i></span>
-              </button>
-              <button onclick="setImageGroup('3d_carts'); closeAllDropdowns();" class="w-full text-left px-3 py-1.5 hover:bg-slate-800 text-slate-300 flex items-center justify-between">
-                <span>3D Cartridges</span>
-                <span id="check-img-3d_carts" class="text-red-400 text-xs hidden"><i class="fa-solid fa-check"></i></span>
-              </button>
-              <button onclick="setImageGroup('screenshots'); closeAllDropdowns();" class="w-full text-left px-3 py-1.5 hover:bg-slate-800 text-slate-300 flex items-center justify-between">
-                <span>Screenshots & Gameplay</span>
-                <span id="check-img-screenshots" class="text-red-400 text-xs hidden"><i class="fa-solid fa-check"></i></span>
-              </button>
-              <button onclick="setImageGroup('clear_logos'); closeAllDropdowns();" class="w-full text-left px-3 py-1.5 hover:bg-slate-800 text-slate-300 flex items-center justify-between">
-                <span>Clear Logos</span>
-                <span id="check-img-clear_logos" class="text-red-400 text-xs hidden"><i class="fa-solid fa-check"></i></span>
-              </button>
-              <button onclick="setImageGroup('marquees'); closeAllDropdowns();" class="w-full text-left px-3 py-1.5 hover:bg-slate-800 text-slate-300 flex items-center justify-between">
-                <span>Arcade Marquees</span>
-                <span id="check-img-marquees" class="text-red-400 text-xs hidden"><i class="fa-solid fa-check"></i></span>
-              </button>
-              <button onclick="setImageGroup('fanart'); closeAllDropdowns();" class="w-full text-left px-3 py-1.5 hover:bg-slate-800 text-slate-300 flex items-center justify-between">
-                <span>Fanart Backgrounds</span>
-                <span id="check-img-fanart" class="text-red-400 text-xs hidden"><i class="fa-solid fa-check"></i></span>
-              </button>
-              <button onclick="setImageGroup('steam_posters'); closeAllDropdowns();" class="w-full text-left px-3 py-1.5 hover:bg-slate-800 text-slate-300 flex items-center justify-between">
-                <span>Steam Posters & Heroes</span>
-                <span id="check-img-steam_posters" class="text-red-400 text-xs hidden"><i class="fa-solid fa-check"></i></span>
+              <button onclick="switchToCouchMode(); closeAllDropdowns();" class="w-full text-left px-3 py-1.5 hover:bg-white/[0.06] text-[#dce1ec] flex items-center justify-between">
+                <span class="flex items-center gap-2.5"><i class="fa-solid fa-couch text-blue-400 w-4 text-center"></i><span>Open Couch Mode</span></span>
+                <span class="text-[10px] text-[#6d7588]">F12</span>
               </button>
             </div>
-          </div>
-
-          <!-- 6. BADGES -->
-          <div class="relative group dropdown-menu-container">
-            <button class="px-2.5 py-1 rounded hover:bg-slate-800 text-slate-300 hover:text-white font-bold transition flex items-center space-x-1" onclick="toggleMenuDropdown('dropdown-menu-badges')">
-              <span>BADGES</span>
-              <i class="fa-solid fa-chevron-down text-[9px] opacity-70"></i>
-            </button>
-            <div id="dropdown-menu-badges" class="dropdown-flyout hidden absolute top-full left-0 mt-1 w-64 bg-slate-900 border border-slate-700 rounded-xl shadow-2xl py-1.5 z-50 text-xs divide-y divide-slate-800">
-              <div class="py-1">
-                <button onclick="toggleBadgesVisible(); closeAllDropdowns();" class="w-full text-left px-3 py-1.5 hover:bg-slate-800 font-bold text-white flex items-center justify-between">
-                  <span>Toggle Badges On/Off</span>
-                  <span id="menu-check-badges-master" class="text-emerald-400 text-xs"><i class="fa-solid fa-check"></i></span>
-                </button>
-              </div>
-              <div class="py-1">
-                <div class="px-3 py-1 text-[10px] font-black uppercase tracking-wider text-slate-500">Game Attributes</div>
-                <button onclick="toggleBadgeType('favorite'); closeAllDropdowns();" class="w-full text-left px-3 py-1.5 hover:bg-slate-800 text-slate-300 flex items-center justify-between">
-                  <span class="flex items-center space-x-2"><i class="fa-solid fa-star text-amber-400 w-4 text-center"></i> <span>Favorites</span></span>
-                  <span id="check-badge-favorite" class="text-amber-400 text-xs"><i class="fa-solid fa-check"></i></span>
-                </button>
-                <button onclick="toggleBadgeType('completed'); closeAllDropdowns();" class="w-full text-left px-3 py-1.5 hover:bg-slate-800 text-slate-300 flex items-center justify-between">
-                  <span class="flex items-center space-x-2"><i class="fa-solid fa-circle-check text-emerald-400 w-4 text-center"></i> <span>Completed / Beaten</span></span>
-                  <span id="check-badge-completed" class="text-emerald-400 text-xs"><i class="fa-solid fa-check"></i></span>
-                </button>
-                <button onclick="toggleBadgeType('in_progress'); closeAllDropdowns();" class="w-full text-left px-3 py-1.5 hover:bg-slate-800 text-slate-300 flex items-center justify-between">
-                  <span class="flex items-center space-x-2"><i class="fa-solid fa-hourglass-half text-cyan-400 w-4 text-center"></i> <span>In Progress</span></span>
-                  <span id="check-badge-in_progress" class="text-cyan-400 text-xs"><i class="fa-solid fa-check"></i></span>
-                </button>
-                <button onclick="toggleBadgeType('star_rating'); closeAllDropdowns();" class="w-full text-left px-3 py-1.5 hover:bg-slate-800 text-slate-300 flex items-center justify-between">
-                  <span class="flex items-center space-x-2"><i class="fa-solid fa-award text-yellow-400 w-4 text-center"></i> <span>Star Rating</span></span>
-                  <span id="check-badge-star_rating" class="text-yellow-400 text-xs"><i class="fa-solid fa-check"></i></span>
-                </button>
-                <button onclick="toggleBadgeType('retroachievements'); closeAllDropdowns();" class="w-full text-left px-3 py-1.5 hover:bg-slate-800 text-slate-300 flex items-center justify-between">
-                  <span class="flex items-center space-x-2"><i class="fa-solid fa-trophy text-amber-400 w-4 text-center"></i> <span>RetroAchievements</span></span>
-                  <span id="check-badge-retroachievements" class="text-amber-400 text-xs"><i class="fa-solid fa-check"></i></span>
-                </button>
-                <button onclick="toggleBadgeType('manual'); closeAllDropdowns();" class="w-full text-left px-3 py-1.5 hover:bg-slate-800 text-slate-300 flex items-center justify-between">
-                  <span class="flex items-center space-x-2"><i class="fa-solid fa-book text-purple-400 w-4 text-center"></i> <span>User Manual / Guide</span></span>
-                  <span id="check-badge-manual" class="text-purple-400 text-xs"><i class="fa-solid fa-check"></i></span>
-                </button>
-                <button onclick="toggleBadgeType('steam'); closeAllDropdowns();" class="w-full text-left px-3 py-1.5 hover:bg-slate-800 text-slate-300 flex items-center justify-between">
-                  <span class="flex items-center space-x-2"><i class="fa-brands fa-steam text-blue-400 w-4 text-center"></i> <span>Steam Games</span></span>
-                  <span id="check-badge-steam" class="text-blue-400 text-xs"><i class="fa-solid fa-check"></i></span>
-                </button>
-                <button onclick="toggleBadgeType('gamepad'); closeAllDropdowns();" class="w-full text-left px-3 py-1.5 hover:bg-slate-800 text-slate-300 flex items-center justify-between">
-                  <span class="flex items-center space-x-2"><i class="fa-solid fa-gamepad text-emerald-400 w-4 text-center"></i> <span>Controller Support</span></span>
-                  <span id="check-badge-gamepad" class="text-emerald-400 text-xs"><i class="fa-solid fa-check"></i></span>
-                </button>
-              </div>
-            </div>
-          </div>
-
-          <!-- 7. HELP -->
-          <div class="relative group dropdown-menu-container">
-            <button class="px-2.5 py-1 rounded hover:bg-slate-800 text-slate-300 hover:text-white font-bold transition flex items-center space-x-1" onclick="toggleMenuDropdown('dropdown-menu-help')">
-              <span>HELP</span>
-              <i class="fa-solid fa-chevron-down text-[9px] opacity-70"></i>
-            </button>
-            <div id="dropdown-menu-help" class="dropdown-flyout hidden absolute top-full left-0 mt-1 w-60 bg-slate-900 border border-slate-700 rounded-xl shadow-2xl py-1.5 z-50 text-xs">
-              <button onclick="openAboutModal(); closeAllDropdowns();" class="w-full text-left px-3 py-1.5 hover:bg-slate-800 text-slate-300 flex items-center space-x-2">
-                <i class="fa-solid fa-circle-info text-arch-blue w-4 text-center"></i> <span>About Linux Game Launcher</span>
+            <div class="py-1">
+              <button onclick="openConfigFolder(); closeAllDropdowns();" class="w-full text-left px-3 py-1.5 hover:bg-white/[0.06] text-[#dce1ec] flex items-center gap-2.5">
+                <i class="fa-solid fa-folder-open text-[#8b93a6] w-4 text-center"></i><span>Open data directory</span>
               </button>
-              <button onclick="openSystemDoctorModal(); closeAllDropdowns();" class="w-full text-left px-3 py-1.5 hover:bg-slate-800 text-slate-300 flex items-center space-x-2">
-                <i class="fa-solid fa-stethoscope text-cyan-400 w-4 text-center"></i> <span>System &amp; BIOS Readiness Doctor</span>
+              <button onclick="location.reload();" class="w-full text-left px-3 py-1.5 hover:bg-white/[0.06] text-[#dce1ec] flex items-center justify-between">
+                <span class="flex items-center gap-2.5"><i class="fa-solid fa-arrows-rotate text-[#8b93a6] w-4 text-center"></i><span>Restart launcher</span></span>
+                <span class="text-[10px] text-[#6d7588]">Ctrl+Shift+R</span>
               </button>
-              <button onclick="openSystemDiagnosticsModal(); closeAllDropdowns();" class="w-full text-left px-3 py-1.5 hover:bg-slate-800 text-slate-300 flex items-center space-x-2">
-                <i class="fa-solid fa-heart-pulse text-red-400 w-4 text-center"></i> <span>System Diagnostics</span>
-              </button>
-              <button onclick="openHotkeysGuideModal(); closeAllDropdowns();" class="w-full text-left px-3 py-1.5 hover:bg-slate-800 text-slate-300 flex items-center space-x-2">
-                <i class="fa-solid fa-keyboard text-amber-400 w-4 text-center"></i> <span>Keyboard & Gamepad Hotkeys</span>
-              </button>
-              <button onclick="openEmulatorConfigModal(); closeAllDropdowns();" class="w-full text-left px-3 py-1.5 hover:bg-slate-800 text-slate-300 flex items-center space-x-2">
-                <i class="fa-solid fa-microchip text-emerald-400 w-4 text-center"></i> <span>Emulator Readiness Audit</span>
-              </button>
-              <button onclick="checkForCoreUpdates(); closeAllDropdowns();" class="w-full text-left px-3 py-1.5 hover:bg-slate-800 text-slate-300 flex items-center space-x-2">
-                <i class="fa-solid fa-cloud-arrow-down text-purple-400 w-4 text-center"></i> <span>Check Libretro Core Updates</span>
+              <button onclick="window.close();" class="w-full text-left px-3 py-1.5 hover:bg-white/[0.06] text-rose-400 flex items-center gap-2.5">
+                <i class="fa-solid fa-power-off w-4 text-center"></i><span>Exit</span>
               </button>
             </div>
           </div>
         </div>
 
-        <!-- Right Side of Menubar -->
-        <div class="flex items-center space-x-1.5 whitespace-nowrap shrink-0">
-          <!-- Top Menu Game Search Bar -->
-          <div class="relative flex items-center">
-            <i class="fa-solid fa-magnifying-glass absolute left-2.5 text-slate-500 text-xs pointer-events-none"></i>
-            <input type="text" id="desktop-search" placeholder="Search games... (Ctrl+F)" oninput="handleSearch(this.value)"
-                   class="bg-slate-950/90 border border-slate-700/80 rounded-full pl-8 pr-7 py-1 text-xs text-slate-200 placeholder-slate-500 focus:outline-none focus:border-red-500 focus:ring-1 focus:ring-red-500/50 w-36 xl:w-48 transition-all focus:w-52 xl:focus:w-64">
-            <button id="btn-clear-search" onclick="clearDesktopSearch()" class="absolute right-2 text-slate-500 hover:text-slate-300 text-xs hidden" title="Clear search">
-              <i class="fa-solid fa-circle-xmark"></i>
-            </button>
-          </div>
+        <!-- Tools & Studios Popover (2 calm columns) -->
+        <div class="relative dropdown-menu-container">
+          <button onclick="toggleMenuDropdown('dropdown-menu-tools')" class="px-2.5 py-1.5 rounded-lg hover:bg-white/[0.06] text-[#c7cedd] hover:text-white text-[13px] font-medium transition flex items-center gap-1.5">
+            <span>Tools</span>
+            <i class="fa-solid fa-chevron-down text-[9px] opacity-60"></i>
+          </button>
+          <div id="dropdown-menu-tools" class="dropdown-flyout hidden absolute top-full left-0 mt-1.5 w-[472px] max-w-[calc(100vw-2rem)] lgl-popover p-2 z-50 text-[12px]">
+            <div class="grid grid-cols-2 gap-2">
+              <!-- Column 1: Emulation & System -->
+              <div class="space-y-0.5 pr-2 border-r border-white/[0.07]">
+                <div class="px-2.5 py-1 text-[11px] font-medium text-[#6d7588]">Emulation &amp; system</div>
+                <button onclick="openSystemDoctorModal(); closeAllDropdowns();" class="w-full text-left px-2.5 py-1.5 rounded-lg hover:bg-white/[0.06] text-[#dce1ec] flex items-center gap-2.5">
+                  <i class="fa-solid fa-stethoscope text-[#8b93a6] w-4 text-center"></i><span>System &amp; BIOS Doctor</span>
+                </button>
+                <button onclick="openEmulatorConfigModal(); closeAllDropdowns();" class="w-full text-left px-2.5 py-1.5 rounded-lg hover:bg-white/[0.06] text-[#dce1ec] flex items-center gap-2.5">
+                  <i class="fa-solid fa-microchip text-[#8b93a6] w-4 text-center"></i><span>Emulators &amp; cores</span>
+                </button>
+                <button onclick="openGamepadStudioModal(); closeAllDropdowns();" class="w-full text-left px-2.5 py-1.5 rounded-lg hover:bg-white/[0.06] text-[#dce1ec] flex items-center gap-2.5">
+                  <i class="fa-solid fa-gamepad text-[#8b93a6] w-4 text-center"></i><span>Controller config &amp; remap</span>
+                </button>
+                <button onclick="openPerformanceModal(); closeAllDropdowns();" class="w-full text-left px-2.5 py-1.5 rounded-lg hover:bg-white/[0.06] text-[#dce1ec] flex items-center gap-2.5">
+                  <i class="fa-solid fa-gauge-high text-[#8b93a6] w-4 text-center"></i><span>FPS &amp; tuning lab</span>
+                </button>
+                <button onclick="openShaderStudioModal(); closeAllDropdowns();" class="w-full text-left px-2.5 py-1.5 rounded-lg hover:bg-white/[0.06] text-[#dce1ec] flex items-center gap-2.5">
+                  <i class="fa-solid fa-tv text-[#8b93a6] w-4 text-center"></i><span>CRT shaders studio</span>
+                </button>
+                <button onclick="openCheatsModal(); closeAllDropdowns();" class="w-full text-left px-2.5 py-1.5 rounded-lg hover:bg-white/[0.06] text-[#dce1ec] flex items-center gap-2.5">
+                  <i class="fa-solid fa-key text-[#8b93a6] w-4 text-center"></i><span>Cheats manager</span>
+                </button>
+                <button onclick="openQamModal(); closeAllDropdowns();" class="w-full text-left px-2.5 py-1.5 rounded-lg hover:bg-white/[0.06] text-[#dce1ec] flex items-center justify-between">
+                  <span class="flex items-center gap-2.5"><i class="fa-solid fa-layer-group text-[#8b93a6] w-4 text-center"></i><span>In-game QAM</span></span>
+                  <span class="text-[10px] text-[#6d7588]">Shift+Tab</span>
+                </button>
+                <button onclick="openAuditModal(); closeAllDropdowns();" class="w-full text-left px-2.5 py-1.5 rounded-lg hover:bg-white/[0.06] text-[#dce1ec] flex items-center gap-2.5">
+                  <i class="fa-solid fa-shield-halved text-[#8b93a6] w-4 text-center"></i><span>Library audit</span>
+                </button>
+                <button onclick="openSystemDiagnosticsModal(); closeAllDropdowns();" class="w-full text-left px-2.5 py-1.5 rounded-lg hover:bg-white/[0.06] text-[#dce1ec] flex items-center gap-2.5">
+                  <i class="fa-solid fa-heart-pulse text-[#8b93a6] w-4 text-center"></i><span>System diagnostics</span>
+                </button>
+                <button onclick="checkForCoreUpdates(); closeAllDropdowns();" class="w-full text-left px-2.5 py-1.5 rounded-lg hover:bg-white/[0.06] text-[#dce1ec] flex items-center gap-2.5">
+                  <i class="fa-solid fa-cloud-arrow-down text-[#8b93a6] w-4 text-center"></i><span>Update Libretro cores</span>
+                </button>
+                <button onclick="cleanMediaCache(); closeAllDropdowns();" class="w-full text-left px-2.5 py-1.5 rounded-lg hover:bg-white/[0.06] text-[#dce1ec] flex items-center gap-2.5">
+                  <i class="fa-solid fa-broom text-[#8b93a6] w-4 text-center"></i><span>Clean media cache</span>
+                </button>
+              </div>
 
-          <!-- Fullscreen Toggle -->
-          <button onclick="toggleWindowFullscreen()" class="px-2 py-0.5 rounded bg-slate-900 hover:bg-slate-800 text-slate-400 hover:text-white border border-slate-800 font-mono text-[11px]" title="Toggle Fullscreen (F11)">
-            <i class="fa-solid fa-expand mr-1"></i><span>F11</span>
-          </button>
-          <!-- Options / Settings -->
-          <button onclick="openSettingsModal()" class="px-2 py-0.5 rounded bg-slate-900 hover:bg-slate-800 text-slate-300 hover:text-white border border-slate-800 text-xs font-semibold flex items-center space-x-1" title="Options (Ctrl+,)">
-            <i class="fa-solid fa-gear text-slate-400"></i>
-            <span>Options</span>
-          </button>
-          <!-- Couch Mode Switcher -->
-          <button onclick="switchToCouchMode()" class="px-2.5 py-0.5 bg-gradient-to-r from-red-600 to-red-700 hover:from-red-500 hover:to-red-600 text-white rounded font-black text-xs shadow flex items-center space-x-1.5 border border-red-500/40" title="Switch to 10-Foot Couch Mode (F12)">
-            <i class="fa-solid fa-couch text-[11px] animate-pulse"></i>
-            <span>COUCH MODE</span>
+              <!-- Column 2: Media, Saves & Online -->
+              <div class="space-y-0.5">
+                <div class="px-2.5 py-1 text-[11px] font-medium text-[#6d7588]">Media, saves &amp; online</div>
+                <button onclick="openStrategyGuideBook(selectedGameId || (games[0] && games[0].id), 'walkthrough'); closeAllDropdowns();" class="w-full text-left px-2.5 py-1.5 rounded-lg hover:bg-white/[0.06] text-[#dce1ec] flex items-center gap-2.5">
+                  <i class="fa-solid fa-book-open text-[#8b93a6] w-4 text-center"></i><span>Strategy guides &amp; manuals</span>
+                </button>
+                <button onclick="openAiBoxArtModal(selectedGameId || (games[0] && games[0].id)); closeAllDropdowns();" class="w-full text-left px-2.5 py-1.5 rounded-lg hover:bg-white/[0.06] text-[#dce1ec] flex items-center gap-2.5">
+                  <i class="fa-solid fa-wand-magic-sparkles text-[#8b93a6] w-4 text-center"></i><span>Cover art studio</span>
+                </button>
+                <button onclick="openBatchScraperModal(); closeAllDropdowns();" class="w-full text-left px-2.5 py-1.5 rounded-lg hover:bg-white/[0.06] text-[#dce1ec] flex items-center gap-2.5">
+                  <i class="fa-solid fa-images text-[#8b93a6] w-4 text-center"></i><span>Batch box-art scraper</span>
+                </button>
+                <button onclick="toggleVideoPreviewMode(); closeAllDropdowns();" id="btn-toggle-video-previews" class="w-full text-left px-2.5 py-1.5 rounded-lg hover:bg-white/[0.06] text-[#dce1ec] flex items-center gap-2.5">
+                  <i class="fa-solid fa-video text-[#8b93a6] w-4 text-center"></i><span>Gameplay video snaps</span>
+                </button>
+                <button onclick="openChiptuneJukeboxModal(); closeAllDropdowns();" class="w-full text-left px-2.5 py-1.5 rounded-lg hover:bg-white/[0.06] text-[#dce1ec] flex items-center gap-2.5">
+                  <i class="fa-solid fa-compact-disc text-[#8b93a6] w-4 text-center"></i><span>Chiptune jukebox</span>
+                </button>
+                <button onclick="openSoundboardModal(); closeAllDropdowns();" class="w-full text-left px-2.5 py-1.5 rounded-lg hover:bg-white/[0.06] text-[#dce1ec] flex items-center gap-2.5">
+                  <i class="fa-solid fa-volume-high text-[#8b93a6] w-4 text-center"></i><span>Arcade soundboard</span>
+                </button>
+                <button onclick="openThemeStudioModal(); closeAllDropdowns();" class="w-full text-left px-2.5 py-1.5 rounded-lg hover:bg-white/[0.06] text-[#dce1ec] flex items-center gap-2.5">
+                  <i class="fa-solid fa-palette text-[#8b93a6] w-4 text-center"></i><span>Theme studio</span>
+                </button>
+                <button onclick="openCloudSyncModal(); closeAllDropdowns();" class="w-full text-left px-2.5 py-1.5 rounded-lg hover:bg-white/[0.06] text-[#dce1ec] flex items-center gap-2.5">
+                  <i class="fa-solid fa-cloud-arrow-up text-[#8b93a6] w-4 text-center"></i><span>Cloud save sync</span>
+                </button>
+                <button onclick="openSavesBackupModal(); closeAllDropdowns();" class="w-full text-left px-2.5 py-1.5 rounded-lg hover:bg-white/[0.06] text-[#dce1ec] flex items-center gap-2.5">
+                  <i class="fa-solid fa-floppy-disk text-[#8b93a6] w-4 text-center"></i><span>Save snapshots &amp; restore</span>
+                </button>
+                <button onclick="openHexInspectorModal(); closeAllDropdowns();" class="w-full text-left px-2.5 py-1.5 rounded-lg hover:bg-white/[0.06] text-[#dce1ec] flex items-center gap-2.5">
+                  <i class="fa-solid fa-code text-[#8b93a6] w-4 text-center"></i><span>Save hex inspector</span>
+                </button>
+                <button onclick="openChdConverterModal(); closeAllDropdowns();" class="w-full text-left px-2.5 py-1.5 rounded-lg hover:bg-white/[0.06] text-[#dce1ec] flex items-center gap-2.5">
+                  <i class="fa-solid fa-file-zipper text-[#8b93a6] w-4 text-center"></i><span>ROM space saver (CHD/RVZ)</span>
+                </button>
+                <button onclick="openVoiceChatModal(); closeAllDropdowns();" id="btn-voice-chat-hub" class="w-full text-left px-2.5 py-1.5 rounded-lg hover:bg-white/[0.06] text-[#dce1ec] flex items-center gap-2.5">
+                  <i class="fa-solid fa-headset text-[#8b93a6] w-4 text-center"></i><span>Voice chat &amp; Discord RPC</span>
+                </button>
+                <button onclick="openNetplayLobbyModal(); closeAllDropdowns();" class="w-full text-left px-2.5 py-1.5 rounded-lg hover:bg-white/[0.06] text-[#dce1ec] flex items-center gap-2.5">
+                  <i class="fa-solid fa-earth-americas text-[#8b93a6] w-4 text-center"></i><span>Netplay lobbies</span>
+                </button>
+                <button onclick="openHighScoresModal(); closeAllDropdowns();" class="w-full text-left px-2.5 py-1.5 rounded-lg hover:bg-white/[0.06] text-[#dce1ec] flex items-center gap-2.5">
+                  <i class="fa-solid fa-trophy text-[#8b93a6] w-4 text-center"></i><span>High score podium</span>
+                </button>
+                <button onclick="openSmartPlaylistsModal(); closeAllDropdowns();" class="w-full text-left px-2.5 py-1.5 rounded-lg hover:bg-white/[0.06] text-[#dce1ec] flex items-center gap-2.5">
+                  <i class="fa-solid fa-bars-staggered text-[#8b93a6] w-4 text-center"></i><span>Smart playlists</span>
+                </button>
+                <button onclick="scanRetroAchievements(); closeAllDropdowns();" class="w-full text-left px-2.5 py-1.5 rounded-lg hover:bg-white/[0.06] text-[#dce1ec] flex items-center gap-2.5">
+                  <i class="fa-solid fa-award text-[#8b93a6] w-4 text-center"></i><span>Scan RetroAchievements</span>
+                </button>
+              </div>
+            </div>
+            <div class="mt-2 pt-2 border-t border-white/[0.07] flex items-center justify-between px-1">
+              <button onclick="openHotkeysGuideModal(); closeAllDropdowns();" class="px-2 py-1 rounded hover:bg-white/[0.06] text-[#8b93a6] hover:text-white text-[11px] flex items-center gap-1.5">
+                <i class="fa-solid fa-keyboard"></i><span>Hotkeys</span>
+              </button>
+              <button onclick="openAboutModal(); closeAllDropdowns();" class="px-2 py-1 rounded hover:bg-white/[0.06] text-[#8b93a6] hover:text-white text-[11px] flex items-center gap-1.5">
+                <i class="fa-solid fa-circle-info"></i><span>About</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Center Cluster: Hero Search Input -->
+      <div class="flex-1 max-w-md mx-2">
+        <div class="relative flex items-center">
+          <i class="fa-solid fa-magnifying-glass absolute left-3 text-[#6d7588] text-xs pointer-events-none"></i>
+          <input type="text" id="desktop-search" placeholder="Search library...  (Ctrl+F)" oninput="handleSearch(this.value)"
+                 class="w-full bg-[#1e222b] border border-white/[0.08] rounded-lg pl-9 pr-8 py-1.5 text-[13px] text-[#eceff4] placeholder-[#6d7588] focus:outline-none focus:border-blue-500/70 focus:bg-[#232833] transition">
+          <button id="btn-clear-search" onclick="clearDesktopSearch()" class="absolute right-2.5 text-[#6d7588] hover:text-white text-xs hidden" title="Clear search">
+            <i class="fa-solid fa-circle-xmark"></i>
           </button>
         </div>
       </div>
 
-      <!-- TIER 2: STREAMLINED CATEGORIZED COMMAND BAR, MULTI-REGION FILTER & DEDUPLICATION -->
-      <div class="px-3 py-2 flex flex-wrap items-center justify-between gap-2 bg-slate-900/95 border-b border-slate-800/50">
-        <!-- Left Side: Categorized Tool Dropdowns & Primary Action -->
-        <div class="flex flex-wrap items-center gap-1.5">
+      <!-- Right Cluster: Add, Filter Popover, Details Toggle, Options, Couch Mode -->
+      <div class="flex items-center gap-1.5 shrink-0">
+        <!-- Quick Add Game -->
+        <button onclick="openAddGameModal()" class="px-2.5 py-1.5 rounded-lg bg-[#1e222b] hover:bg-[#252a36] border border-white/[0.08] text-[#eceff4] text-xs font-medium flex items-center gap-1.5 transition" title="Add game manually (Insert)">
+          <i class="fa-solid fa-plus text-[10px]"></i>
+          <span class="hidden sm:inline">Add</span>
+        </button>
 
-          <!-- 1. DOWNLOAD & IMPORT DROPDOWN -->
-          <div class="relative dropdown-menu-container">
-            <button onclick="toggleMenuDropdown('dropdown-bar-acquire')" class="px-2.5 py-1.5 bg-gradient-to-r from-emerald-950/90 to-slate-800 hover:from-emerald-900 hover:to-slate-700 border border-emerald-500/40 rounded-lg text-xs font-bold flex items-center space-x-1.5 text-emerald-300 transition shadow">
-              <i class="fa-solid fa-cloud-arrow-down text-emerald-400"></i>
-              <span>Download &amp; Import</span>
-              <span id="header-dl-badge" class="hidden px-1.5 py-0.2 rounded-full bg-emerald-500 text-black text-[9px] font-black animate-pulse">0</span>
-              <i class="fa-solid fa-chevron-down text-[9px] opacity-75"></i>
-            </button>
-            <div id="dropdown-bar-acquire" class="dropdown-flyout hidden absolute top-full left-0 mt-1.5 w-72 bg-slate-900 border border-slate-700 rounded-xl shadow-2xl py-1.5 z-50 text-xs divide-y divide-slate-800">
-              <div class="lgl-plugin-search-only hidden py-1">
-                <div class="px-3 py-1 text-[10px] font-black uppercase tracking-wider text-emerald-400/80">Optional Search Plugin</div>
-                <button onclick="openGameDownloaderModal(); closeAllDropdowns();" class="w-full text-left px-3 py-2 hover:bg-emerald-600/20 text-slate-200 hover:text-white flex items-center justify-between">
-                  <span class="flex items-center space-x-2.5"><i class="fa-solid fa-cloud-arrow-down text-emerald-400 w-4 text-center"></i> <span class="font-bold">Search Plugin Downloader</span></span>
-                  <span class="text-[9px] px-1.5 py-0.5 rounded bg-emerald-950 text-emerald-300 border border-emerald-500/30">Plugin</span>
-                </button>
-                <button onclick="openGameRequestsModal(); closeAllDropdowns();" class="w-full text-left px-3 py-2 hover:bg-cyan-600/20 text-slate-200 hover:text-white flex items-center justify-between">
-                  <span class="flex items-center space-x-2.5"><i class="fa-solid fa-list-check text-cyan-400 w-4 text-center"></i> <span class="font-bold">Batch List Search Plugin</span></span>
-                  <span class="text-[9px] px-1.5 py-0.5 rounded bg-cyan-950 text-cyan-300 border border-cyan-500/30">Batch Plugin</span>
-                </button>
-              </div>
-              <div class="py-1">
-                <div class="px-3 py-1 text-[10px] font-black uppercase tracking-wider text-slate-500">Local &amp; Store Imports</div>
-                <button onclick="openAddGameModal(); closeAllDropdowns();" class="w-full text-left px-3 py-2 hover:bg-slate-800 text-slate-300 hover:text-white flex items-center justify-between">
-                  <span class="flex items-center space-x-2.5"><i class="fa-solid fa-plus text-arch-blue w-4 text-center"></i> <span>Add Game Manually...</span></span>
-                  <span class="text-[10px] text-slate-500 font-mono">Insert</span>
-                </button>
-                <button onclick="openLibraryScannerModal(); closeAllDropdowns();" class="w-full text-left px-3 py-2 hover:bg-slate-800 text-slate-300 hover:text-white flex items-center space-x-2.5">
-                  <i class="fa-solid fa-bolt text-red-400 w-4 text-center"></i> <span>Scan ROM &amp; Prefix Folders...</span>
-                </button>
-                <button onclick="openImportModal(); closeAllDropdowns();" class="w-full text-left px-3 py-2 hover:bg-slate-800 text-slate-300 hover:text-white flex items-center space-x-2.5">
-                  <i class="fa-solid fa-file-import text-amber-400 w-4 text-center"></i> <span>Import LaunchBox XML...</span>
-                </button>
-                <button onclick="openSteamModal(); closeAllDropdowns();" class="w-full text-left px-3 py-2 hover:bg-slate-800 text-slate-300 hover:text-white flex items-center space-x-2.5">
-                  <i class="fa-brands fa-steam text-blue-400 w-4 text-center"></i> <span>Steam &amp; Steam Deck Hub...</span>
-                </button>
-                <button onclick="openPcStoresModal(); closeAllDropdowns();" class="w-full text-left px-3 py-2 hover:bg-slate-800 text-slate-300 hover:text-white flex items-center space-x-2.5">
-                  <i class="fa-brands fa-linux text-indigo-400 w-4 text-center"></i> <span>PC Games (Heroic / GOG / Lutris)...</span>
-                </button>
-              </div>
-            </div>
-          </div>
-
-          <!-- 2. EMULATION & HARDWARE DROPDOWN -->
-          <div class="relative dropdown-menu-container">
-            <button onclick="toggleMenuDropdown('dropdown-bar-emulation')" class="px-2.5 py-1.5 bg-gradient-to-r from-blue-950/90 to-slate-800 hover:from-blue-900 hover:to-slate-700 border border-blue-500/40 rounded-lg text-xs font-bold flex items-center space-x-1.5 text-blue-300 transition shadow">
-              <i class="fa-solid fa-gamepad text-blue-400"></i>
-              <span>Emulation &amp; Controls</span>
-              <i class="fa-solid fa-chevron-down text-[9px] opacity-75"></i>
-            </button>
-            <div id="dropdown-bar-emulation" class="dropdown-flyout hidden absolute top-full left-0 mt-1.5 w-72 bg-slate-900 border border-slate-700 rounded-xl shadow-2xl py-1.5 z-50 text-xs divide-y divide-slate-800">
-              <div class="py-1">
-                <div class="px-3 py-1 text-[10px] font-black uppercase tracking-wider text-blue-400/80">Controllers &amp; Emulators</div>
-                <button onclick="openGamepadStudioModal(); closeAllDropdowns();" class="w-full text-left px-3 py-2 hover:bg-blue-600/20 text-slate-200 hover:text-white flex items-center justify-between">
-                  <span class="flex items-center space-x-2.5"><i class="fa-solid fa-gamepad text-blue-400 w-4 text-center"></i> <span class="font-bold">Controller Config &amp; Remap</span></span>
-                  <span class="text-[9px] px-1.5 py-0.5 rounded bg-blue-950 text-blue-300 border border-blue-500/30">Per-Game</span>
-                </button>
-                <button onclick="openEmulatorConfigModal(); closeAllDropdowns();" class="w-full text-left px-3 py-2 hover:bg-slate-800 text-slate-300 hover:text-white flex items-center space-x-2.5">
-                  <i class="fa-solid fa-microchip text-emerald-400 w-4 text-center"></i> <span>Emulators &amp; 1-Click Core Installer</span>
-                </button>
-                <button onclick="openSystemDoctorModal(); closeAllDropdowns();" class="w-full text-left px-3 py-2 hover:bg-cyan-600/20 text-slate-200 hover:text-white flex items-center justify-between">
-                  <span class="flex items-center space-x-2.5"><i class="fa-solid fa-stethoscope text-cyan-400 w-4 text-center"></i> <span class="font-bold">Vanilla System &amp; BIOS Doctor</span></span>
-                  <span class="text-[9px] px-1.5 py-0.5 rounded bg-cyan-950 text-cyan-300 border border-cyan-500/30">Setup</span>
-                </button>
-              </div>
-              <div class="py-1">
-                <div class="px-3 py-1 text-[10px] font-black uppercase tracking-wider text-slate-500">Performance, Shaders &amp; In-Game</div>
-                <button onclick="openPerformanceModal(); closeAllDropdowns();" class="w-full text-left px-3 py-2 hover:bg-slate-800 text-slate-300 hover:text-white flex items-center space-x-2.5">
-                  <i class="fa-solid fa-gauge-high text-amber-400 w-4 text-center"></i> <span>FPS &amp; Refresh Rate Tuning Lab</span>
-                </button>
-                <button onclick="openShaderStudioModal(); closeAllDropdowns();" class="w-full text-left px-3 py-2 hover:bg-slate-800 text-slate-300 hover:text-white flex items-center space-x-2.5">
-                  <i class="fa-solid fa-tv text-emerald-400 w-4 text-center"></i> <span>CRT Shaders &amp; Visual FX Studio</span>
-                </button>
-                <button onclick="openCheatsModal(); closeAllDropdowns();" class="w-full text-left px-3 py-2 hover:bg-slate-800 text-slate-300 hover:text-white flex items-center space-x-2.5">
-                  <i class="fa-solid fa-wand-magic-sparkles text-amber-400 w-4 text-center"></i> <span>Action Replay &amp; Cheats Manager</span>
-                </button>
-                <button onclick="openQamModal(); closeAllDropdowns();" class="w-full text-left px-3 py-2 hover:bg-slate-800 text-slate-300 hover:text-white flex items-center justify-between">
-                  <span class="flex items-center space-x-2.5"><i class="fa-solid fa-layer-group text-red-400 w-4 text-center"></i> <span>In-Game QAM Overlay</span></span>
-                  <span class="text-[10px] text-slate-500 font-mono">Shift+Tab</span>
-                </button>
-              </div>
-            </div>
-          </div>
-
-          <!-- 3. MEDIA, GUIDES & AUDIO DROPDOWN -->
-          <div class="relative dropdown-menu-container">
-            <button onclick="toggleMenuDropdown('dropdown-bar-media')" class="px-2.5 py-1.5 bg-gradient-to-r from-amber-950/80 to-slate-800 hover:from-amber-900 hover:to-slate-700 border border-amber-500/40 rounded-lg text-xs font-bold flex items-center space-x-1.5 text-amber-300 transition shadow">
-              <i class="fa-solid fa-book-open text-amber-400"></i>
-              <span>Media &amp; Guides</span>
-              <i class="fa-solid fa-chevron-down text-[9px] opacity-75"></i>
-            </button>
-            <div id="dropdown-bar-media" class="dropdown-flyout hidden absolute top-full left-0 mt-1.5 w-72 bg-slate-900 border border-slate-700 rounded-xl shadow-2xl py-1.5 z-50 text-xs divide-y divide-slate-800">
-              <div class="py-1">
-                <div class="px-3 py-1 text-[10px] font-black uppercase tracking-wider text-amber-400/80">Books, Artwork &amp; Video</div>
-                <button onclick="openStrategyGuideBook(selectedGameId || (games[0] && games[0].id), 'walkthrough'); closeAllDropdowns();" class="w-full text-left px-3 py-2 hover:bg-amber-600/20 text-slate-200 hover:text-white flex items-center justify-between">
-                  <span class="flex items-center space-x-2.5"><i class="fa-solid fa-book-open text-amber-400 w-4 text-center"></i> <span class="font-bold">3D Strategy Guides &amp; Manuals</span></span>
-                  <span class="text-[10px] text-slate-500 font-mono">M / G</span>
-                </button>
-                <button onclick="openAiBoxArtModal(selectedGameId || (games[0] && games[0].id)); closeAllDropdowns();" class="w-full text-left px-3 py-2 hover:bg-slate-800 text-slate-300 hover:text-white flex items-center space-x-2.5">
-                  <i class="fa-solid fa-image text-purple-400 w-4 text-center"></i> <span>Cover Art Studio &amp; Local Uploader</span>
-                </button>
-                <button onclick="openBatchScraperModal(); closeAllDropdowns();" class="w-full text-left px-3 py-2 hover:bg-slate-800 text-slate-300 hover:text-white flex items-center space-x-2.5">
-                  <i class="fa-solid fa-cloud-arrow-down text-cyan-400 w-4 text-center"></i> <span>Batch Box Art &amp; Flyer Scraper</span>
-                </button>
-                <button onclick="toggleVideoPreviewMode(); closeAllDropdowns();" id="btn-toggle-video-previews" class="w-full text-left px-3 py-2 hover:bg-slate-800 text-slate-300 hover:text-white flex items-center space-x-2.5">
-                  <i class="fa-solid fa-video text-amber-400 w-4 text-center"></i> <span>Live Gameplay Video Snaps</span>
-                </button>
-              </div>
-              <div class="py-1">
-                <div class="px-3 py-1 text-[10px] font-black uppercase tracking-wider text-slate-500">Music, Sound &amp; Themes</div>
-                <button onclick="openChiptuneJukeboxModal(); closeAllDropdowns();" class="w-full text-left px-3 py-2 hover:bg-slate-800 text-slate-300 hover:text-white flex items-center space-x-2.5">
-                  <i class="fa-solid fa-compact-disc text-pink-400 w-4 text-center"></i> <span>Retro Chiptune Jukebox</span>
-                </button>
-                <button onclick="openSoundboardModal(); closeAllDropdowns();" class="w-full text-left px-3 py-2 hover:bg-slate-800 text-slate-300 hover:text-white flex items-center space-x-2.5">
-                  <i class="fa-solid fa-volume-high text-pink-400 w-4 text-center"></i> <span>Arcade Soundboard &amp; UI SFX</span>
-                </button>
-                <button onclick="openThemeStudioModal(); closeAllDropdowns();" class="w-full text-left px-3 py-2 hover:bg-slate-800 text-slate-300 hover:text-white flex items-center space-x-2.5">
-                  <i class="fa-solid fa-palette text-cyan-400 w-4 text-center"></i> <span>Themes &amp; Visual Customizer</span>
-                </button>
-              </div>
-            </div>
-          </div>
-
-          <!-- 4. ONLINE, SAVES & UTILITIES DROPDOWN -->
-          <div class="relative dropdown-menu-container">
-            <button onclick="toggleMenuDropdown('dropdown-bar-utilities')" class="px-2.5 py-1.5 bg-gradient-to-r from-purple-950/80 to-slate-800 hover:from-purple-900 hover:to-slate-700 border border-purple-500/40 rounded-lg text-xs font-bold flex items-center space-x-1.5 text-purple-300 transition shadow">
-              <i class="fa-solid fa-screwdriver-wrench text-purple-400"></i>
-              <span>Saves, Online &amp; Tools</span>
-              <i class="fa-solid fa-chevron-down text-[9px] opacity-75"></i>
-            </button>
-            <div id="dropdown-bar-utilities" class="dropdown-flyout hidden absolute top-full left-0 mt-1.5 w-72 bg-slate-900 border border-slate-700 rounded-xl shadow-2xl py-1.5 z-50 text-xs divide-y divide-slate-800">
-              <div class="py-1">
-                <div class="px-3 py-1 text-[10px] font-black uppercase tracking-wider text-purple-400/80">Save States &amp; Memory</div>
-                <button onclick="openCloudSyncModal(); closeAllDropdowns();" class="w-full text-left px-3 py-2 hover:bg-purple-600/20 text-slate-200 hover:text-white flex items-center space-x-2.5">
-                  <i class="fa-solid fa-cloud-arrow-up text-purple-400 w-4 text-center"></i> <span class="font-bold">Cloud &amp; Multi-Device Save Sync</span>
-                </button>
-                <button onclick="openSavesBackupModal(); closeAllDropdowns();" class="w-full text-left px-3 py-2 hover:bg-slate-800 text-slate-300 hover:text-white flex items-center space-x-2.5">
-                  <i class="fa-solid fa-floppy-disk text-purple-400 w-4 text-center"></i> <span>Local Save Snapshots &amp; Restore</span>
-                </button>
-                <button onclick="openHexInspectorModal(); closeAllDropdowns();" class="w-full text-left px-3 py-2 hover:bg-slate-800 text-slate-300 hover:text-white flex items-center space-x-2.5">
-                  <i class="fa-solid fa-microchip text-emerald-400 w-4 text-center"></i> <span>Save Game Memory Hex Inspector</span>
-                </button>
-              </div>
-              <div class="py-1">
-                <div class="px-3 py-1 text-[10px] font-black uppercase tracking-wider text-slate-500">Social, Multiplayer &amp; Library Tools</div>
-                <button onclick="openVoiceChatModal(); closeAllDropdowns();" id="btn-voice-chat-hub" class="w-full text-left px-3 py-2 hover:bg-slate-800 text-slate-300 hover:text-white flex items-center space-x-2.5">
-                  <i class="fa-solid fa-headset text-indigo-400 w-4 text-center"></i> <span>Voice Chat &amp; Discord Rich Presence</span>
-                </button>
-                <button onclick="openNetplayLobbyModal(); closeAllDropdowns();" class="w-full text-left px-3 py-2 hover:bg-slate-800 text-slate-300 hover:text-white flex items-center space-x-2.5">
-                  <i class="fa-solid fa-earth-americas text-cyan-400 w-4 text-center"></i> <span>RetroArch Online Netplay Lobbies</span>
-                </button>
-                <button onclick="openHighScoresModal(); closeAllDropdowns();" class="w-full text-left px-3 py-2 hover:bg-slate-800 text-slate-300 hover:text-white flex items-center space-x-2.5">
-                  <i class="fa-solid fa-trophy text-yellow-400 w-4 text-center"></i> <span>Arcade High Score Podium</span>
-                </button>
-                <button onclick="openSmartPlaylistsModal(); closeAllDropdowns();" class="w-full text-left px-3 py-2 hover:bg-slate-800 text-slate-300 hover:text-white flex items-center space-x-2.5">
-                  <i class="fa-solid fa-layer-group text-purple-400 w-4 text-center"></i> <span>Smart Dynamic Playlists</span>
-                </button>
-                <button onclick="openChdConverterModal(); closeAllDropdowns();" class="w-full text-left px-3 py-2 hover:bg-slate-800 text-slate-300 hover:text-white flex items-center space-x-2.5">
-                  <i class="fa-solid fa-file-zipper text-teal-400 w-4 text-center"></i> <span>1-Click ROM Space Saver (CHD/RVZ)</span>
-                </button>
-                <button onclick="openAuditModal(); closeAllDropdowns();" class="w-full text-left px-3 py-2 hover:bg-slate-800 text-slate-300 hover:text-white flex items-center space-x-2.5">
-                  <i class="fa-solid fa-shield-halved text-cyan-400 w-4 text-center"></i> <span>Library Audit &amp; Health Scanner</span>
-                </button>
-              </div>
-            </div>
-          </div>
-
-          <!-- Direct 1-Click Plugin Search CTA (visible only when optional search plugin installed) -->
-          <button onclick="openGameDownloaderModal()" class="lgl-plugin-search-only hidden px-2.5 py-1.5 bg-emerald-600/20 hover:bg-emerald-600/30 border border-emerald-500/40 rounded-lg text-xs font-bold text-emerald-300 flex items-center space-x-1.5 transition" title="Open Optional Search Plugin">
-            <i class="fa-solid fa-plus text-emerald-400 text-[10px]"></i>
-            <span>Get Games</span>
+        <!-- Unified Filter & View Popover -->
+        <div class="relative dropdown-menu-container">
+          <button onclick="toggleMenuDropdown('dropdown-bar-filters'); renderRegionFilterDropdown();" id="btn-region-filter" class="px-2.5 py-1.5 rounded-lg bg-[#1e222b] hover:bg-[#252a36] border border-white/[0.08] text-[#eceff4] text-xs font-medium flex items-center gap-1.5 transition" title="Filters, regions, deduplication, artwork group, and display options">
+            <i class="fa-solid fa-sliders text-[11px] text-[#8b93a6]"></i>
+            <span>Filter</span>
+            <span id="region-filter-badge" class="hidden px-1.5 py-0.2 rounded bg-blue-500/20 text-blue-300 text-[10px] font-medium">All</span>
           </button>
-        </div>
+          <div id="dropdown-bar-filters" class="dropdown-flyout hidden absolute top-full right-0 mt-1.5 w-[340px] max-h-[82vh] overflow-y-auto lgl-popover p-3.5 z-50 text-xs space-y-4">
 
-        <!-- Right Side: Multi-Region Picker, Hide Duplicates (1G1R) & View Switchers -->
-        <div class="flex flex-wrap items-center gap-2">
-
-          <!-- MULTI-SELECT REGION FILTER DROPDOWN -->
-          <div class="relative dropdown-menu-container">
-            <button onclick="toggleMenuDropdown('dropdown-bar-regions'); renderRegionFilterDropdown();" id="btn-region-filter" class="px-2.5 py-1.5 bg-slate-950 hover:bg-slate-800 border border-slate-700/80 rounded-lg text-xs font-bold flex items-center space-x-1.5 text-slate-200 transition shadow" title="Filter games by one or multiple regions">
-              <i class="fa-solid fa-earth-americas text-arch-blue"></i>
-              <span>Regions:</span>
-              <span id="region-filter-badge" class="px-1.5 py-0.2 rounded bg-arch-blue/20 text-sky-300 border border-arch-blue/40 text-[10px] font-extrabold">All</span>
-              <i class="fa-solid fa-chevron-down text-[9px] opacity-70"></i>
-            </button>
-            <div id="dropdown-bar-regions" class="dropdown-flyout hidden absolute top-full right-0 mt-1.5 w-80 bg-slate-900 border border-slate-700 rounded-xl shadow-2xl p-3 z-50 text-xs space-y-2.5">
-              <div class="flex items-center justify-between border-b border-slate-800 pb-2">
-                <div>
-                  <div class="font-extrabold text-white text-xs">Filter by Game Region</div>
-                  <div class="text-[10px] text-slate-400">Select one or multiple regions to display</div>
-                </div>
-                <span id="region-dropdown-total" class="text-[10px] font-mono px-2 py-0.5 rounded bg-slate-950 text-slate-300 border border-slate-800">All</span>
+            <!-- Regions -->
+            <div class="space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="font-semibold text-[#eceff4]">Regions</span>
+                <span id="region-dropdown-total" class="text-[11px] text-[#8b93a6]">All</span>
               </div>
-
-              <!-- Quick Region Presets -->
               <div class="flex flex-wrap gap-1">
-                <button onclick="setRegionPreset('all')" class="px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-[10px] border border-slate-700 transition">All Regions</button>
-                <button onclick="setRegionPreset('usa_world')" class="px-2 py-1 rounded bg-blue-950/80 hover:bg-blue-900 text-blue-300 font-bold text-[10px] border border-blue-500/40 transition">🇺🇸 USA + 🌍 World</button>
-                <button onclick="setRegionPreset('usa')" class="px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 font-semibold text-[10px] border border-slate-700 transition">🇺🇸 USA Only</button>
-                <button onclick="setRegionPreset('europe')" class="px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 font-semibold text-[10px] border border-slate-700 transition">🇪🇺 Europe Only</button>
-                <button onclick="setRegionPreset('japan')" class="px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 font-semibold text-[10px] border border-slate-700 transition">🇯🇵 Japan Only</button>
+                <button onclick="setRegionPreset('all')" class="px-2 py-1 rounded-md bg-white/[0.06] hover:bg-white/[0.1] text-[#dce1ec] text-[11px] transition">All</button>
+                <button onclick="setRegionPreset('usa_world')" class="px-2 py-1 rounded-md bg-white/[0.06] hover:bg-white/[0.1] text-[#dce1ec] text-[11px] transition">USA + World</button>
+                <button onclick="setRegionPreset('usa')" class="px-2 py-1 rounded-md bg-white/[0.06] hover:bg-white/[0.1] text-[#dce1ec] text-[11px] transition">USA</button>
+                <button onclick="setRegionPreset('europe')" class="px-2 py-1 rounded-md bg-white/[0.06] hover:bg-white/[0.1] text-[#dce1ec] text-[11px] transition">Europe</button>
+                <button onclick="setRegionPreset('japan')" class="px-2 py-1 rounded-md bg-white/[0.06] hover:bg-white/[0.1] text-[#dce1ec] text-[11px] transition">Japan</button>
               </div>
+              <div id="region-checkbox-list" class="space-y-1 max-h-40 overflow-y-auto pr-1"></div>
+            </div>
 
-              <!-- Multi-Select Region Checkboxes -->
-              <div id="region-checkbox-list" class="space-y-1 max-h-60 overflow-y-auto pr-1">
-                <!-- Populated dynamically by renderRegionFilterDropdown() -->
+            <!-- Deduplication (1G1R) -->
+            <div class="pt-3 border-t border-white/[0.07] space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="font-semibold text-[#eceff4]">Duplicates (1G1R)</span>
+                <button onclick="toggleDeduplication()" id="btn-toggle-dedup" class="px-2 py-0.5 rounded-md bg-blue-500/20 text-blue-300 border border-blue-500/30 text-[11px] font-medium flex items-center gap-1.5 transition">
+                  <span>Merge</span>
+                  <span id="dedup-count-badge" class="font-mono text-[10px]">ON</span>
+                </button>
+              </div>
+              <div class="space-y-1.5 text-[#b7bfcf]">
+                <label class="flex items-center gap-2 cursor-pointer">
+                  <input type="checkbox" id="chk-dedup-merge" checked onchange="updateDedupSetting('enabled', this.checked)" class="rounded bg-[#111318] border-white/20 text-blue-500">
+                  <span>Hide regional &amp; revision duplicates</span>
+                </label>
+                <label class="flex items-center gap-2 cursor-pointer">
+                  <input type="checkbox" id="chk-dedup-protos" onchange="updateDedupSetting('hideProtos', this.checked)" class="rounded bg-[#111318] border-white/20 text-blue-500">
+                  <span>Hide prototypes, betas &amp; demos</span>
+                </label>
+                <label class="flex items-center gap-2 cursor-pointer">
+                  <input type="checkbox" id="chk-dedup-reissues" onchange="updateDedupSetting('hideReissues', this.checked)" class="rounded bg-[#111318] border-white/20 text-blue-500">
+                  <span>Hide anthology &amp; VC reissues</span>
+                </label>
               </div>
             </div>
-          </div>
 
-          <!-- HIDE DUPLICATES (1G1R) SPLIT BUTTON & OPTIONS -->
-          <div class="relative dropdown-menu-container flex items-center">
-            <button onclick="toggleDeduplication()" id="btn-toggle-dedup" class="px-2.5 py-1.5 bg-emerald-950/80 hover:bg-emerald-900/80 border border-emerald-500/50 rounded-l-lg text-xs font-bold flex items-center space-x-1.5 text-emerald-300 transition shadow" title="Collapse regional, prototype & revision duplicates into a single card per game (1G1R)">
-              <i id="dedup-btn-icon" class="fa-solid fa-layer-group text-emerald-400"></i>
-              <span>Hide Duplicates</span>
-              <span id="dedup-count-badge" class="px-1.5 py-0.2 rounded bg-emerald-500/20 text-emerald-200 border border-emerald-500/30 text-[10px] font-mono">ON</span>
-            </button>
-            <button onclick="toggleMenuDropdown('dropdown-bar-dedup')" class="px-1.5 py-1.5 bg-slate-900 hover:bg-slate-800 border-y border-r border-slate-700 rounded-r-lg text-xs text-slate-400 hover:text-white transition" title="Duplicate & Variant Filter Settings">
-              <i class="fa-solid fa-chevron-down text-[10px]"></i>
-            </button>
-            <div id="dropdown-bar-dedup" class="dropdown-flyout hidden absolute top-full right-0 mt-1.5 w-80 bg-slate-900 border border-slate-700 rounded-xl shadow-2xl p-3 z-50 text-xs space-y-2.5">
-              <div class="border-b border-slate-800 pb-2">
-                <div class="font-extrabold text-white text-xs flex items-center space-x-1.5">
-                  <i class="fa-solid fa-filter-circle-xmark text-emerald-400"></i>
-                  <span>Smart Deduplication &amp; Variant Filter</span>
+            <!-- Launch Mode & Card Density -->
+            <div class="pt-3 border-t border-white/[0.07] grid grid-cols-2 gap-3">
+              <div class="space-y-1.5">
+                <span class="text-[11px] text-[#8b93a6] block">Launch mode</span>
+                <div class="bg-[#111318] p-0.5 rounded-lg border border-white/[0.07] flex items-center text-[11px]">
+                  <button id="mode-btn-fullscreen" onclick="setGlobalLaunchMode(true)" class="flex-1 px-2 py-1 rounded-md bg-white/[0.1] text-white font-medium">Full</button>
+                  <button id="mode-btn-windowed" onclick="setGlobalLaunchMode(false)" class="flex-1 px-2 py-1 rounded-md text-[#8b93a6] hover:text-white">Win</button>
                 </div>
-                <p class="text-[10px] text-slate-400 mt-0.5">All alternate versions remain accessible inside each game's right-hand details panel.</p>
               </div>
-              <label class="flex items-start space-x-2.5 p-2 rounded-lg bg-slate-950/80 border border-slate-800 cursor-pointer hover:border-slate-700">
-                <input type="checkbox" id="chk-dedup-merge" checked onchange="updateDedupSetting('enabled', this.checked)" class="mt-0.5 rounded bg-slate-900 border-slate-700 text-emerald-500">
-                <div>
-                  <div class="font-bold text-slate-200">Merge Duplicate Titles (1G1R)</div>
-                  <div class="text-[10px] text-slate-400">Shows 1 primary card per game (prioritizing Retail &amp; USA &gt; World &gt; Europe &gt; Japan)</div>
+              <div class="space-y-1.5">
+                <span class="text-[11px] text-[#8b93a6] block">Card density</span>
+                <div class="bg-[#111318] p-0.5 rounded-lg border border-white/[0.07] flex items-center text-[11px]">
+                  <button id="density-btn-compact" onclick="setGridDensity('compact')" class="flex-1 px-1.5 py-1 rounded-md text-[#8b93a6] hover:text-white">S</button>
+                  <button id="density-btn-standard" onclick="setGridDensity('standard')" class="flex-1 px-1.5 py-1 rounded-md bg-white/[0.1] text-white font-medium">M</button>
+                  <button id="density-btn-large" onclick="setGridDensity('large')" class="flex-1 px-1.5 py-1 rounded-md text-[#8b93a6] hover:text-white">L</button>
                 </div>
-              </label>
-              <label class="flex items-start space-x-2.5 p-2 rounded-lg bg-slate-950/80 border border-slate-800 cursor-pointer hover:border-slate-700">
-                <input type="checkbox" id="chk-dedup-protos" onchange="updateDedupSetting('hideProtos', this.checked)" class="mt-0.5 rounded bg-slate-900 border-slate-700 text-emerald-500">
-                <div>
-                  <div class="font-bold text-slate-200">Hide Prototypes, Betas &amp; Demos</div>
-                  <div class="text-[10px] text-slate-400">Excludes unreleased <code class="text-amber-400">(Proto)</code>, <code class="text-amber-400">(Beta)</code>, and <code class="text-amber-400">(Sample)</code> dumps</div>
-                </div>
-              </label>
-              <label class="flex items-start space-x-2.5 p-2 rounded-lg bg-slate-950/80 border border-slate-800 cursor-pointer hover:border-slate-700">
-                <input type="checkbox" id="chk-dedup-reissues" onchange="updateDedupSetting('hideReissues', this.checked)" class="mt-0.5 rounded bg-slate-900 border-slate-700 text-emerald-500">
-                <div>
-                  <div class="font-bold text-slate-200">Hide Anthology &amp; Virtual Console Reissues</div>
-                  <div class="text-[10px] text-slate-400">Excludes <code class="text-cyan-400">(Atari Anthology)</code> &amp; <code class="text-cyan-400">(Virtual Console)</code> variants</div>
-                </div>
-              </label>
+              </div>
             </div>
-          </div>
 
-          <!-- Ambient Synth BGM Toggle -->
-          <button onclick="toggleBgm()" id="btn-bgm-toggle" class="p-1.5 px-2 bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-emerald-400 border border-slate-700 rounded-lg text-xs font-semibold transition" title="Toggle Ambient Synth Theme Music">
-            <i class="fa-solid fa-music"></i>
-          </button>
+            <!-- LaunchBox Image Group -->
+            <div class="pt-3 border-t border-white/[0.07] space-y-2">
+              <span class="font-semibold text-[#eceff4] block">Artwork group</span>
+              <div class="grid grid-cols-2 gap-1 text-[11px]">
+                <button onclick="setImageGroup('boxes')" class="px-2 py-1 rounded-md hover:bg-white/[0.06] text-[#dce1ec] flex items-center justify-between"><span>Boxes (2D)</span><span id="check-img-boxes" class="text-blue-400"><i class="fa-solid fa-check"></i></span></button>
+                <button onclick="setImageGroup('3d_boxes')" class="px-2 py-1 rounded-md hover:bg-white/[0.06] text-[#dce1ec] flex items-center justify-between"><span>3D boxes</span><span id="check-img-3d_boxes" class="text-blue-400 hidden"><i class="fa-solid fa-check"></i></span></button>
+                <button onclick="setImageGroup('box_backs')" class="px-2 py-1 rounded-md hover:bg-white/[0.06] text-[#dce1ec] flex items-center justify-between"><span>Box backs</span><span id="check-img-box_backs" class="text-blue-400 hidden"><i class="fa-solid fa-check"></i></span></button>
+                <button onclick="setImageGroup('carts')" class="px-2 py-1 rounded-md hover:bg-white/[0.06] text-[#dce1ec] flex items-center justify-between"><span>Carts / discs</span><span id="check-img-carts" class="text-blue-400 hidden"><i class="fa-solid fa-check"></i></span></button>
+                <button onclick="setImageGroup('3d_carts')" class="px-2 py-1 rounded-md hover:bg-white/[0.06] text-[#dce1ec] flex items-center justify-between"><span>3D carts</span><span id="check-img-3d_carts" class="text-blue-400 hidden"><i class="fa-solid fa-check"></i></span></button>
+                <button onclick="setImageGroup('screenshots')" class="px-2 py-1 rounded-md hover:bg-white/[0.06] text-[#dce1ec] flex items-center justify-between"><span>Screenshots</span><span id="check-img-screenshots" class="text-blue-400 hidden"><i class="fa-solid fa-check"></i></span></button>
+                <button onclick="setImageGroup('clear_logos')" class="px-2 py-1 rounded-md hover:bg-white/[0.06] text-[#dce1ec] flex items-center justify-between"><span>Clear logos</span><span id="check-img-clear_logos" class="text-blue-400 hidden"><i class="fa-solid fa-check"></i></span></button>
+                <button onclick="setImageGroup('marquees')" class="px-2 py-1 rounded-md hover:bg-white/[0.06] text-[#dce1ec] flex items-center justify-between"><span>Marquees</span><span id="check-img-marquees" class="text-blue-400 hidden"><i class="fa-solid fa-check"></i></span></button>
+                <button onclick="setImageGroup('fanart')" class="px-2 py-1 rounded-md hover:bg-white/[0.06] text-[#dce1ec] flex items-center justify-between"><span>Fanart</span><span id="check-img-fanart" class="text-blue-400 hidden"><i class="fa-solid fa-check"></i></span></button>
+                <button onclick="setImageGroup('steam_posters')" class="px-2 py-1 rounded-md hover:bg-white/[0.06] text-[#dce1ec] flex items-center justify-between"><span>Steam posters</span><span id="check-img-steam_posters" class="text-blue-400 hidden"><i class="fa-solid fa-check"></i></span></button>
+              </div>
+            </div>
 
-          <!-- Launch Mode Quick Switcher -->
-          <div class="bg-slate-950 p-0.5 rounded-lg border border-slate-800 flex items-center text-xs" title="Game Launch Mode">
-            <button id="mode-btn-fullscreen" onclick="setGlobalLaunchMode(true)" class="px-2 py-1 rounded text-red-400 bg-slate-800 font-bold flex items-center space-x-1">
-              <i class="fa-solid fa-expand text-[10px]"></i>
-              <span>Full</span>
-            </button>
-            <button id="mode-btn-windowed" onclick="setGlobalLaunchMode(false)" class="px-2 py-1 rounded text-slate-400 hover:text-white font-medium flex items-center space-x-1">
-              <i class="fa-solid fa-window-maximize text-[10px]"></i>
-              <span>Win</span>
-            </button>
-          </div>
-
-          <!-- View Mode Switcher -->
-          <div class="bg-slate-950 p-0.5 rounded-lg border border-slate-800 flex items-center space-x-0.5">
-            <button id="view-btn-grid" onclick="setDesktopSubView('grid')" class="px-2 py-1 rounded text-xs text-red-400 bg-slate-800 font-medium" title="Grid View">
-              <i class="fa-solid fa-grip-vertical"></i>
-            </button>
-            <button id="view-btn-wall" onclick="setDesktopSubView('wall')" class="px-2 py-1 rounded text-xs text-slate-400 hover:text-white" title="Cover Wall View">
-              <i class="fa-solid fa-border-all"></i>
-            </button>
-            <button id="view-btn-list" onclick="setDesktopSubView('list')" class="px-2 py-1 rounded text-xs text-slate-400 hover:text-white" title="Detailed List View">
-              <i class="fa-solid fa-list"></i>
-            </button>
+            <!-- Card Badges & Audio -->
+            <div class="pt-3 border-t border-white/[0.07] space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="font-semibold text-[#eceff4]">Display &amp; audio</span>
+                <span id="check-view-grid" class="hidden"></span>
+                <span id="check-view-wall" class="hidden"></span>
+                <span id="check-view-list" class="hidden"></span>
+              </div>
+              <button onclick="toggleBadgesVisible()" class="w-full text-left px-2 py-1.5 rounded-md hover:bg-white/[0.06] text-[#dce1ec] flex items-center justify-between">
+                <span>Show badges on cover cards</span>
+                <span id="check-show-badges" class="text-blue-400 hidden"><i class="fa-solid fa-check"></i></span>
+                <span id="menu-check-badges-master" class="hidden"></span>
+              </button>
+              <div class="grid grid-cols-2 gap-1 text-[11px] pl-1 text-[#b7bfcf]">
+                <button onclick="toggleBadgeType('favorite')" class="px-1.5 py-1 rounded hover:bg-white/[0.05] flex items-center justify-between"><span>Favorites</span><span id="check-badge-favorite" class="text-blue-400"><i class="fa-solid fa-check"></i></span></button>
+                <button onclick="toggleBadgeType('completed')" class="px-1.5 py-1 rounded hover:bg-white/[0.05] flex items-center justify-between"><span>Completed</span><span id="check-badge-completed" class="text-blue-400"><i class="fa-solid fa-check"></i></span></button>
+                <button onclick="toggleBadgeType('in_progress')" class="px-1.5 py-1 rounded hover:bg-white/[0.05] flex items-center justify-between"><span>In progress</span><span id="check-badge-in_progress" class="text-blue-400"><i class="fa-solid fa-check"></i></span></button>
+                <button onclick="toggleBadgeType('star_rating')" class="px-1.5 py-1 rounded hover:bg-white/[0.05] flex items-center justify-between"><span>Rating</span><span id="check-badge-star_rating" class="text-blue-400"><i class="fa-solid fa-check"></i></span></button>
+                <button onclick="toggleBadgeType('retroachievements')" class="px-1.5 py-1 rounded hover:bg-white/[0.05] flex items-center justify-between"><span>Achievements</span><span id="check-badge-retroachievements" class="text-blue-400"><i class="fa-solid fa-check"></i></span></button>
+                <button onclick="toggleBadgeType('manual')" class="px-1.5 py-1 rounded hover:bg-white/[0.05] flex items-center justify-between"><span>Manual</span><span id="check-badge-manual" class="text-blue-400"><i class="fa-solid fa-check"></i></span></button>
+                <button onclick="toggleBadgeType('steam')" class="px-1.5 py-1 rounded hover:bg-white/[0.05] flex items-center justify-between"><span>Steam</span><span id="check-badge-steam" class="text-blue-400"><i class="fa-solid fa-check"></i></span></button>
+                <button onclick="toggleBadgeType('gamepad')" class="px-1.5 py-1 rounded hover:bg-white/[0.05] flex items-center justify-between"><span>Gamepad</span><span id="check-badge-gamepad" class="text-blue-400"><i class="fa-solid fa-check"></i></span></button>
+              </div>
+              <div class="pt-1 flex items-center gap-1.5">
+                <button onclick="toggleBgm()" id="btn-bgm-toggle" class="flex-1 px-2 py-1.5 rounded-md bg-white/[0.04] hover:bg-white/[0.08] text-[#dce1ec] flex items-center justify-between text-[11px]">
+                  <span class="flex items-center gap-1.5"><i class="fa-solid fa-music text-[#8b93a6]"></i><span>Synth BGM</span></span>
+                  <span id="check-bgm-active" class="text-blue-400 hidden"><i class="fa-solid fa-check"></i></span>
+                </button>
+                <button onclick="toggleSoundEffects()" class="flex-1 px-2 py-1.5 rounded-md bg-white/[0.04] hover:bg-white/[0.08] text-[#dce1ec] flex items-center justify-between text-[11px]">
+                  <span class="flex items-center gap-1.5"><i class="fa-solid fa-volume-high text-[#8b93a6]"></i><span>UI sound FX</span></span>
+                  <span id="check-sfx-active" class="text-blue-400"><i class="fa-solid fa-check"></i></span>
+                </button>
+              </div>
+              <div class="pt-1 flex flex-wrap gap-1 text-[11px]">
+                <button onclick="filterBySpecial('missing_art'); closeAllDropdowns();" class="px-2 py-1 rounded bg-white/[0.04] hover:bg-white/[0.08] text-[#b7bfcf]">Missing box art</button>
+                <button onclick="filterBySpecial('missing_manual'); closeAllDropdowns();" class="px-2 py-1 rounded bg-white/[0.04] hover:bg-white/[0.08] text-[#b7bfcf]">Missing manual</button>
+                <button onclick="filterBySpecial('has_ra'); closeAllDropdowns();" class="px-2 py-1 rounded bg-white/[0.04] hover:bg-white/[0.08] text-[#b7bfcf]">RetroAchievements</button>
+                <button onclick="refreshAllMediaCache(); closeAllDropdowns();" class="px-2 py-1 rounded bg-white/[0.04] hover:bg-white/[0.08] text-[#b7bfcf]">Refresh art cache</button>
+              </div>
+            </div>
           </div>
         </div>
+
+        <!-- LaunchBox-style Toggle Details Pane (Ctrl+T) -->
+        <button id="btn-toggle-details-pane" onclick="toggleDetailsSidebar()" class="w-8 h-8 rounded-lg bg-[#1e222b] hover:bg-[#252a36] border border-white/[0.08] text-blue-400 flex items-center justify-center transition" title="Toggle game details pane (Ctrl+T)">
+          <i class="fa-solid fa-table-columns text-xs"></i>
+        </button>
+
+        <!-- Options / Settings Gear -->
+        <button onclick="openSettingsModal()" class="w-8 h-8 rounded-lg bg-[#1e222b] hover:bg-[#252a36] border border-white/[0.08] text-[#c7cedd] hover:text-white flex items-center justify-center transition" title="Options (Ctrl+,)">
+          <i class="fa-solid fa-gear text-xs"></i>
+        </button>
+
+        <!-- Calm Couch Mode Entry -->
+        <button onclick="switchToCouchMode()" class="px-3 py-1.5 rounded-lg bg-[#1e222b] hover:bg-[#252a36] border border-white/[0.1] text-[#eceff4] text-xs font-medium flex items-center gap-1.5 transition" title="Open 10-foot Couch Mode (F12)">
+          <i class="fa-solid fa-couch text-[11px] text-[#8b93a6]"></i>
+          <span class="hidden md:inline">Couch Mode</span>
+        </button>
       </div>
     </header>
 
@@ -911,107 +621,117 @@
     <!-- ==================== DESKTOP MODE WORKSPACE ==================== -->
     <div id="desktop-view" class="flex-1 flex overflow-hidden">
 
-      <!-- LEFT SIDEBAR: PLATFORMS & CATEGORIES -->
-      <aside class="w-56 xl:w-64 bg-slate-900 border-r border-slate-800 flex flex-col shrink-0">
-        <div class="p-3 border-b border-slate-800/80 space-y-2">
-          <div class="flex items-center justify-between">
-            <span class="text-[11px] font-extrabold text-slate-400 uppercase tracking-wider">Platforms &amp; Systems</span>
-            <span id="platform-count" class="text-xs px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 font-bold">0</span>
+      <!-- LEFT SIDEBAR: PLATFORMS & QUICK VIEWS -->
+      <aside class="w-56 xl:w-60 bg-[#161920] border-r border-white/[0.07] flex flex-col shrink-0">
+        <div class="p-3 border-b border-white/[0.06] space-y-2.5">
+          <div class="flex items-center justify-between px-1">
+            <span class="text-xs font-medium text-[#8b93a6]">Platforms</span>
+            <span id="platform-count" class="text-[11px] text-[#6d7588] tabular-nums">0</span>
           </div>
           <div class="relative">
-            <i class="fa-solid fa-filter absolute left-2.5 top-2 text-slate-500 text-[10px] pointer-events-none"></i>
+            <i class="fa-solid fa-magnifying-glass absolute left-2.5 top-2 text-[#6d7588] text-[10px] pointer-events-none"></i>
             <input type="text" id="platform-search-input" oninput="handlePlatformSearch(this.value)" placeholder="Filter platforms..."
-                   class="w-full bg-slate-950 border border-slate-800 rounded-lg pl-7 pr-6 py-1 text-[11px] text-slate-200 placeholder-slate-500 focus:outline-none focus:border-arch-blue">
+                   class="w-full bg-[#1e222b] border border-white/[0.07] rounded-lg pl-7 pr-3 py-1 text-[12px] text-[#eceff4] placeholder-[#6d7588] focus:outline-none focus:border-blue-500/70">
           </div>
         </div>
 
-        <div class="flex-1 overflow-y-auto py-2 px-2 space-y-1" id="platform-list">
+        <div class="flex-1 overflow-y-auto py-2 px-2 space-y-0.5" id="platform-list">
           <!-- Dynamic Platform Links Generated Here -->
         </div>
 
-        <!-- Filters Section -->
-        <div class="p-3 border-t border-slate-800 bg-slate-950/60 text-xs">
-          <div class="text-slate-400 font-bold mb-2 uppercase tracking-wider text-[10px]">Quick Filters</div>
-          <div class="space-y-1">
-            <button onclick="filterBySpecial('all')" class="w-full text-left px-2.5 py-1.5 rounded-lg hover:bg-slate-800 text-slate-300 flex items-center justify-between transition">
-              <span class="flex items-center space-x-2"><i class="fa-solid fa-cubes text-slate-500"></i> <span>All Games</span></span>
-              <span id="count-all" class="text-[10px] px-1.5 py-0.5 rounded bg-slate-800 text-slate-400">0</span>
-            </button>
-            <button onclick="filterBySpecial('favorite')" class="w-full text-left px-2.5 py-1.5 rounded-lg hover:bg-slate-800 text-slate-300 flex items-center justify-between transition">
-              <span class="flex items-center space-x-2"><i class="fa-solid fa-star text-amber-400"></i> <span>Favorites</span></span>
-              <span id="count-fav" class="text-[10px] px-1.5 py-0.5 rounded bg-slate-800 text-slate-400">0</span>
-            </button>
-            <button onclick="filterBySpecial('recent')" class="w-full text-left px-2.5 py-1.5 rounded-lg hover:bg-slate-800 text-slate-300 flex items-center justify-between transition">
-              <span class="flex items-center space-x-2"><i class="fa-solid fa-clock-rotate-left text-arch-blue"></i> <span>Recently Played</span></span>
-              <span id="count-recent" class="text-[10px] px-1.5 py-0.5 rounded bg-slate-800 text-slate-400">0</span>
-            </button>
-          </div>
+        <!-- Quick Views -->
+        <div class="p-2.5 border-t border-white/[0.06] text-xs space-y-0.5">
+          <div class="px-2.5 py-1 text-[11px] font-medium text-[#6d7588]">Quick views</div>
+          <button onclick="filterBySpecial('all')" class="w-full text-left px-2.5 py-1.5 rounded-lg hover:bg-white/[0.05] text-[#c7cedd] hover:text-white flex items-center justify-between transition">
+            <span class="flex items-center gap-2"><i class="fa-solid fa-layer-group text-[#6d7588] w-4 text-center text-[11px]"></i><span>All games</span></span>
+            <span id="count-all" class="text-[11px] text-[#6d7588] tabular-nums">0</span>
+          </button>
+          <button onclick="filterBySpecial('favorite')" class="w-full text-left px-2.5 py-1.5 rounded-lg hover:bg-white/[0.05] text-[#c7cedd] hover:text-white flex items-center justify-between transition">
+            <span class="flex items-center gap-2"><i class="fa-solid fa-star text-amber-400/80 w-4 text-center text-[11px]"></i><span>Favorites</span></span>
+            <span id="count-fav" class="text-[11px] text-[#6d7588] tabular-nums">0</span>
+          </button>
+          <button onclick="filterBySpecial('recent')" class="w-full text-left px-2.5 py-1.5 rounded-lg hover:bg-white/[0.05] text-[#c7cedd] hover:text-white flex items-center justify-between transition">
+            <span class="flex items-center gap-2"><i class="fa-solid fa-clock-rotate-left text-[#6d7588] w-4 text-center text-[11px]"></i><span>Recently played</span></span>
+            <span id="count-recent" class="text-[11px] text-[#6d7588] tabular-nums">0</span>
+          </button>
         </div>
       </aside>
 
       <!-- CENTER: GAMES DISPLAY AREA -->
-      <main class="flex-1 flex flex-col bg-slate-950 overflow-hidden relative">
-        <!-- Status Bar / Filter Info & A-Z Quick Scrubber -->
-        <div class="px-4 py-2 bg-slate-900/60 border-b border-slate-800/80 flex flex-col gap-1.5 text-xs text-slate-400">
+      <main class="flex-1 flex flex-col bg-[#111318] overflow-hidden relative">
+        <!-- Calm Single-Row Library Sub-Header -->
+        <div class="px-5 py-2.5 border-b border-white/[0.06] flex flex-col gap-2 text-xs text-[#8b93a6] shrink-0">
           <div class="flex flex-wrap items-center justify-between gap-2">
-            <div class="flex flex-wrap items-center gap-2">
-              <span id="active-filter-label" class="font-extrabold text-slate-100 text-sm">All Platforms</span>
-              <span>&bull;</span>
-              <span id="active-game-count" class="font-bold text-slate-300 tabular-nums">0 games</span>
-              <span id="active-dedup-pill" class="hidden px-2 py-0.5 rounded-full bg-emerald-950/90 text-emerald-300 border border-emerald-500/30 text-[10px] font-semibold"></span>
-              <span id="active-region-pill" class="hidden px-2 py-0.5 rounded-full bg-blue-950/90 text-sky-300 border border-blue-500/30 text-[10px] font-semibold"></span>
+            <div class="flex items-center gap-2.5 min-w-0">
+              <span id="active-filter-label" class="font-semibold text-[#eceff4] text-[15px] truncate">All Platforms</span>
+              <span id="active-game-count" class="text-xs text-[#8b93a6] tabular-nums shrink-0">0 games</span>
+              <span id="active-dedup-pill" class="hidden px-2 py-0.5 rounded-full bg-white/[0.06] text-[#b7bfcf] text-[11px]"></span>
+              <span id="active-region-pill" class="hidden px-2 py-0.5 rounded-full bg-blue-500/15 text-blue-300 text-[11px]"></span>
             </div>
-            <div class="flex items-center space-x-3">
-              <!-- Card Density Selector -->
-              <div class="hidden sm:flex items-center bg-slate-950 rounded-lg p-0.5 border border-slate-800 text-[10px]" title="Card Size Density">
-                <button id="density-btn-compact" onclick="setGridDensity('compact')" class="px-2 py-0.5 rounded text-slate-400 hover:text-white">Compact</button>
-                <button id="density-btn-standard" onclick="setGridDensity('standard')" class="px-2 py-0.5 rounded bg-slate-800 text-white font-bold">Standard</button>
-                <button id="density-btn-large" onclick="setGridDensity('large')" class="px-2 py-0.5 rounded text-slate-400 hover:text-white">Large</button>
+            <div class="flex items-center gap-2">
+              <!-- Collapsible A-Z Scrubber Toggle -->
+              <button id="btn-toggle-az" onclick="toggleAlphabetScrubber()" class="px-2 py-1 rounded-lg bg-[#161920] hover:bg-[#1e222b] border border-white/[0.07] text-[11px] font-medium text-[#8b93a6] hover:text-white transition" title="Show or hide A–Z jump bar">
+                A–Z
+              </button>
+
+              <!-- View Mode Switcher -->
+              <div class="bg-[#161920] p-0.5 rounded-lg border border-white/[0.07] flex items-center gap-0.5">
+                <button id="view-btn-grid" onclick="setDesktopSubView('grid')" class="px-2 py-1 rounded-md text-xs text-white bg-white/[0.1]" title="Grid View">
+                  <i class="fa-solid fa-grip"></i>
+                </button>
+                <button id="view-btn-wall" onclick="setDesktopSubView('wall')" class="px-2 py-1 rounded-md text-xs text-[#8b93a6] hover:text-white" title="Cover Wall View">
+                  <i class="fa-solid fa-border-all"></i>
+                </button>
+                <button id="view-btn-list" onclick="setDesktopSubView('list')" class="px-2 py-1 rounded-md text-xs text-[#8b93a6] hover:text-white" title="Detailed List View">
+                  <i class="fa-solid fa-list"></i>
+                </button>
               </div>
-              <label class="flex items-center space-x-1.5 cursor-pointer text-xs">
-                <span class="text-slate-400">Sort:</span>
-                <select id="sort-select" onchange="handleSortChange(this.value)" class="bg-slate-900 border border-slate-800 text-slate-200 rounded px-2 py-0.5 focus:outline-none text-xs">
-                  <option value="title_asc">Title (A-Z)</option>
-                  <option value="title_desc">Title (Z-A)</option>
-                  <option value="date_added_desc">Date Added (Newest)</option>
-                  <option value="release_desc">Release Year (Newest)</option>
-                  <option value="release_asc">Release Year (Oldest)</option>
-                  <option value="rating_desc">Rating (High to Low)</option>
-                  <option value="play_count_desc">Play Count</option>
-                  <option value="play_time_desc">Play Time</option>
-                  <option value="last_played_desc">Last Played</option>
-                  <option value="platform_asc">Platform Name</option>
-                  <option value="developer_asc">Developer</option>
-                  <option value="genre_asc">Genre</option>
-                  <option value="favorite_first">Favorites First</option>
-                </select>
-              </label>
+
+              <!-- Sort Select -->
+              <select id="sort-select" onchange="handleSortChange(this.value)" class="bg-[#161920] border border-white/[0.07] text-[#dce1ec] rounded-lg px-2.5 py-1 focus:outline-none focus:border-blue-500/70 text-xs">
+                <option value="title_asc">Title (A–Z)</option>
+                <option value="title_desc">Title (Z–A)</option>
+                <option value="date_added_desc">Date added</option>
+                <option value="release_desc">Year (newest)</option>
+                <option value="release_asc">Year (oldest)</option>
+                <option value="rating_desc">Highest rated</option>
+                <option value="play_count_desc">Most played</option>
+                <option value="play_time_desc">Play time</option>
+                <option value="last_played_desc">Last played</option>
+                <option value="platform_asc">Platform</option>
+                <option value="developer_asc">Developer</option>
+                <option value="genre_asc">Genre</option>
+                <option value="favorite_first">Favorites first</option>
+              </select>
             </div>
           </div>
 
-          <!-- A-Z Alphabet Quick Jump Scrubber -->
-          <div id="alphabet-scrubber" class="flex items-center justify-between gap-0.5 pt-0.5 overflow-x-auto text-[10px] font-bold select-none">
+          <!-- A-Z Alphabet Quick Jump Scrubber (collapsed by default for clean grid breathing room) -->
+          <div id="alphabet-scrubber" class="hidden flex items-center justify-between gap-0.5 pt-1 overflow-x-auto text-[11px] font-medium select-none">
             <!-- Populated dynamically by renderAlphabetScrubber() -->
           </div>
         </div>
 
         <!-- MAIN GAMES CONTAINER -->
-        <div id="games-container" class="flex-1 overflow-y-auto p-4">
+        <div id="games-container" class="flex-1 overflow-y-auto p-5">
           <!-- Game items rendered dynamically -->
         </div>
 
-        <!-- PAGINATION BAR -->
-        <div id="pagination-bar" class="px-4 py-2 bg-slate-900/80 border-t border-slate-800 flex items-center justify-between text-xs text-slate-400 shrink-0">
-          <div id="pagination-info">Showing 1 - 50 of 500</div>
-          <div class="flex items-center space-x-2" id="pagination-controls">
-            <!-- Rendered dynamically -->
+        <!-- LAUNCHBOX-STYLE BOTTOM STATUS, PAGINATION & COVER ZOOM BAR -->
+        <div id="pagination-bar" class="px-5 py-2 bg-[#161920] border-t border-white/[0.07] flex items-center justify-between gap-4 text-xs text-[#8b93a6] shrink-0">
+          <div id="pagination-info" class="tabular-nums">0 games</div>
+          <div class="flex items-center gap-2" id="pagination-controls"></div>
+          <div class="hidden sm:flex items-center gap-2 shrink-0" title="Adjust cover size">
+            <i class="fa-solid fa-table-cells text-[10px] text-[#6d7588]"></i>
+            <input type="range" id="cover-zoom-slider" min="110" max="230" step="2" value="154" oninput="setCoverZoom(this.value)" aria-label="Cover size zoom">
+            <i class="fa-solid fa-square text-[11px] text-[#6d7588]"></i>
           </div>
         </div>
       </main>
 
-      <!-- RIGHT SIDEBAR: SELECTED GAME DETAILS -->
-      <aside id="game-details-sidebar" class="w-72 xl:w-80 bg-slate-900 border-l border-slate-800 flex flex-col shrink-0 overflow-y-auto">
-        <div id="details-content" class="p-4 flex flex-col h-full">
+      <!-- RIGHT SIDEBAR: SELECTED GAME DETAILS (Toggleable via Ctrl+T) -->
+      <aside id="game-details-sidebar" class="w-72 xl:w-[316px] bg-[#161920] border-l border-white/[0.07] flex flex-col shrink-0 overflow-y-auto">
+        <div id="details-content" class="flex flex-col min-h-full">
           <!-- Rendered dynamically -->
         </div>
       </aside>
@@ -2862,7 +2582,7 @@
           <div class="flex items-center space-x-3">
             <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-red-600 to-arch-blue flex items-center justify-center text-white font-black text-sm shadow-lg">LGL</div>
             <div>
-              <h3 class="font-extrabold text-base text-white">Linux Game Launcher <span class="text-red-400 font-mono text-xs">v1.0.0</span></h3>
+              <h3 class="font-extrabold text-base text-white">Linux Game Launcher <span class="text-blue-400 font-mono text-xs">v1.1.0</span></h3>
               <p class="text-[11px] text-slate-400">Native Desktop &amp; 10-Foot Couch Gaming Frontend</p>
             </div>
           </div>
@@ -6058,7 +5778,9 @@
     // LaunchBox View & Display Customizations
     let currentArrangeBy = 'title_asc';
     let currentImageGroup = 'boxes'; // 'boxes', '3d_boxes', 'box_backs', 'carts', '3d_carts', 'screenshots', 'clear_logos', 'marquees', 'fanart', 'steam_posters'
-    let showBadges = true;
+    let showBadges = false;
+    let customCoverZoomWidth = 154;
+    let detailsSidebarVisible = true;
     let activeBadges = {
       favorite: true,
       completed: true,
@@ -6071,7 +5793,7 @@
     };
     let currentTheme = 'dark';
     let cardAspectRatio = 0.75;
-    let cardSpacing = 16;
+    let cardSpacing = 18;
     let defaultShaderPreset = 'crt-lottes';
 
     // Pagination State
@@ -6088,9 +5810,9 @@
       currentTheme: 'dark',
       currentArrangeBy: 'title_asc',
       currentImageGroup: 'boxes',
-      showBadges: true,
+      showBadges: false,
       cardAspectRatio: 0.75,
-      cardSpacing: 16,
+      cardSpacing: 18,
       defaultShaderPreset: 'crt-lottes'
     };
 
@@ -6438,16 +6160,56 @@
 
     function setGlobalLaunchMode(isFullscreen) {
       appSettings.launchGamesFullscreen = isFullscreen;
-      document.getElementById('mode-btn-fullscreen').className = isFullscreen ? "px-2 py-1 rounded text-red-400 bg-slate-800 font-bold flex items-center space-x-1" : "px-2 py-1 rounded text-slate-400 hover:text-white font-medium flex items-center space-x-1";
-      document.getElementById('mode-btn-windowed').className = !isFullscreen ? "px-2 py-1 rounded text-red-400 bg-slate-800 font-bold flex items-center space-x-1" : "px-2 py-1 rounded text-slate-400 hover:text-white font-medium flex items-center space-x-1";
+      const mFull = document.getElementById('mode-btn-fullscreen');
+      const mWin = document.getElementById('mode-btn-windowed');
+      if (mFull) mFull.className = isFullscreen ? "flex-1 px-2 py-1 rounded-md bg-white/[0.1] text-white font-medium" : "flex-1 px-2 py-1 rounded-md text-[#8b93a6] hover:text-white";
+      if (mWin) mWin.className = !isFullscreen ? "flex-1 px-2 py-1 rounded-md bg-white/[0.1] text-white font-medium" : "flex-1 px-2 py-1 rounded-md text-[#8b93a6] hover:text-white";
 
-      document.getElementById('bb-mode-fullscreen').className = isFullscreen ? "px-3 py-1 rounded-full text-xs font-bold bg-red-600 text-white" : "px-3 py-1 rounded-full text-xs font-bold text-slate-300 hover:text-white";
-      document.getElementById('bb-mode-windowed').className = !isFullscreen ? "px-3 py-1 rounded-full text-xs font-bold bg-red-600 text-white" : "px-3 py-1 rounded-full text-xs font-bold text-slate-300 hover:text-white";
+      const bbFull = document.getElementById('bb-mode-fullscreen');
+      const bbWin = document.getElementById('bb-mode-windowed');
+      if (bbFull) bbFull.className = isFullscreen ? "px-3 py-1 rounded-full text-xs font-bold bg-red-600 text-white" : "px-3 py-1 rounded-full text-xs font-bold text-slate-300 hover:text-white";
+      if (bbWin) bbWin.className = !isFullscreen ? "px-3 py-1 rounded-full text-xs font-bold bg-red-600 text-white" : "px-3 py-1 rounded-full text-xs font-bold text-slate-300 hover:text-white";
 
       if (ipcRenderer) {
         ipcRenderer.invoke('save-settings', appSettings);
       }
       playSfx('select');
+    }
+
+    function toggleDetailsSidebar() {
+      const aside = document.getElementById('game-details-sidebar');
+      const btn = document.getElementById('btn-toggle-details-pane');
+      if (!aside) return;
+      detailsSidebarVisible = aside.classList.contains('hidden');
+      aside.classList.toggle('hidden', !detailsSidebarVisible);
+      if (btn) {
+        btn.className = detailsSidebarVisible
+          ? "w-8 h-8 rounded-lg bg-[#1e222b] hover:bg-[#252a36] border border-white/[0.08] text-blue-400 flex items-center justify-center transition"
+          : "w-8 h-8 rounded-lg bg-[#1e222b] hover:bg-[#252a36] border border-white/[0.08] text-[#8b93a6] hover:text-white flex items-center justify-center transition";
+      }
+      playSfx('tick');
+    }
+
+    function toggleAlphabetScrubber() {
+      const el = document.getElementById('alphabet-scrubber');
+      const btn = document.getElementById('btn-toggle-az');
+      if (!el) return;
+      const isHidden = el.classList.contains('hidden');
+      el.classList.toggle('hidden', !isHidden);
+      if (btn) {
+        btn.className = isHidden
+          ? "px-2 py-1 rounded-lg bg-blue-500/15 border border-blue-500/40 text-[11px] font-medium text-blue-300 transition"
+          : "px-2 py-1 rounded-lg bg-[#161920] hover:bg-[#1e222b] border border-white/[0.07] text-[11px] font-medium text-[#8b93a6] hover:text-white transition";
+      }
+      playSfx('tick');
+    }
+
+    function setCoverZoom(val) {
+      const parsed = Math.max(110, Math.min(230, parseInt(val, 10) || 154));
+      customCoverZoomWidth = parsed;
+      const slider = document.getElementById('cover-zoom-slider');
+      if (slider && String(slider.value) !== String(parsed)) slider.value = String(parsed);
+      renderDesktopGames();
     }
 
     /* ================= REGION, VARIANT & DEDUPLICATION ENGINE ================= */
@@ -6604,13 +6366,13 @@
         const isChecked = selectedRegions.has(reg.id);
         const count = regCounts[reg.id] || 0;
         html += `
-          <label class="flex items-center justify-between p-2 rounded-lg border cursor-pointer transition ${isChecked ? 'bg-slate-800/90 border-arch-blue/50 text-white' : 'bg-slate-950/60 border-slate-800/80 text-slate-400 hover:bg-slate-900'}">
-            <div class="flex items-center space-x-2.5">
-              <input type="checkbox" ${isChecked ? 'checked' : ''} onchange="toggleRegionFilter('${reg.id}')" class="rounded bg-slate-900 border-slate-700 text-arch-blue focus:ring-0">
-              <span class="text-sm">${reg.flag}</span>
-              <span class="font-bold text-xs">${reg.label}</span>
+          <label class="flex items-center justify-between px-2.5 py-1.5 rounded-lg border cursor-pointer transition ${isChecked ? 'bg-white/[0.06] border-white/[0.12] text-[#eceff4]' : 'bg-transparent border-white/[0.05] text-[#8b93a6] hover:bg-white/[0.04]'}">
+            <div class="flex items-center gap-2">
+              <input type="checkbox" ${isChecked ? 'checked' : ''} onchange="toggleRegionFilter('${reg.id}')" class="rounded bg-[#111318] border-white/20 text-blue-500 focus:ring-0">
+              <span class="text-xs">${reg.flag}</span>
+              <span class="font-medium text-[11.5px]">${reg.label}</span>
             </div>
-            <span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-slate-950 text-slate-400 border border-slate-800 tabular-nums">${count.toLocaleString()}</span>
+            <span class="text-[10px] font-mono text-[#6d7588] tabular-nums">${count.toLocaleString()}</span>
           </label>
         `;
       });
@@ -6695,21 +6457,18 @@
     }
 
     function updateRegionAndDedupToolbarUI() {
-      // Region button badge
+      // Region button badge (hidden when All Regions active to keep header calm)
       const regBadge = document.getElementById('region-filter-badge');
       const regPill = document.getElementById('active-region-pill');
       const isAllRegions = selectedRegions.size === ALL_REGION_IDS.length || selectedRegions.size === 0;
       if (regBadge) {
         if (isAllRegions) {
           regBadge.innerText = 'All';
-          regBadge.className = 'px-1.5 py-0.2 rounded bg-arch-blue/20 text-sky-300 border border-arch-blue/40 text-[10px] font-extrabold';
+          regBadge.classList.add('hidden');
         } else {
-          const shortLabels = Array.from(selectedRegions).map(id => {
-            const m = getRegionMeta(id);
-            return `${m.flag} ${m.short}`;
-          });
-          regBadge.innerText = shortLabels.length <= 2 ? shortLabels.join(', ') : `${shortLabels.length} Regions`;
-          regBadge.className = 'px-1.5 py-0.2 rounded bg-amber-500/20 text-amber-300 border border-amber-500/40 text-[10px] font-extrabold';
+          regBadge.innerText = String(selectedRegions.size);
+          regBadge.className = 'px-1.5 py-0.2 rounded bg-blue-500/20 text-blue-300 text-[10px] font-medium';
+          regBadge.classList.remove('hidden');
         }
       }
       if (regPill) {
@@ -6717,7 +6476,7 @@
           regPill.classList.add('hidden');
         } else {
           const flags = Array.from(selectedRegions).map(id => `${getRegionMeta(id).flag} ${getRegionMeta(id).short}`).join(' + ');
-          regPill.innerText = `Regions: ${flags}`;
+          regPill.innerText = flags;
           regPill.classList.remove('hidden');
         }
       }
@@ -6735,19 +6494,17 @@
 
       if (dedupBtn && dedupBadge) {
         if (dedupSettings.enabled) {
-          dedupBtn.className = 'px-2.5 py-1.5 bg-emerald-950/80 hover:bg-emerald-900/80 border border-emerald-500/50 rounded-l-lg text-xs font-bold flex items-center space-x-1.5 text-emerald-300 transition shadow';
+          dedupBtn.className = 'px-2 py-0.5 rounded-md bg-blue-500/20 text-blue-300 border border-blue-500/30 text-[11px] font-medium flex items-center gap-1.5 transition';
           dedupBadge.innerText = lastHiddenDuplicatesCount > 0 ? `-${lastHiddenDuplicatesCount.toLocaleString()}` : 'ON';
-          dedupBadge.className = 'px-1.5 py-0.2 rounded bg-emerald-500/20 text-emerald-200 border border-emerald-500/30 text-[10px] font-mono';
         } else {
-          dedupBtn.className = 'px-2.5 py-1.5 bg-slate-900 hover:bg-slate-800 border border-slate-700 rounded-l-lg text-xs font-semibold flex items-center space-x-1.5 text-slate-400 transition';
+          dedupBtn.className = 'px-2 py-0.5 rounded-md bg-white/[0.05] text-[#8b93a6] border border-white/[0.08] text-[11px] font-medium flex items-center gap-1.5 transition';
           dedupBadge.innerText = 'OFF';
-          dedupBadge.className = 'px-1.5 py-0.2 rounded bg-slate-800 text-slate-400 border border-slate-700 text-[10px] font-mono';
         }
       }
 
       if (dedupPill) {
         if (dedupSettings.enabled && lastHiddenDuplicatesCount > 0) {
-          dedupPill.innerHTML = `<i class="fa-solid fa-check-double mr-1"></i>${lastHiddenDuplicatesCount.toLocaleString()} duplicates merged`;
+          dedupPill.innerText = `${lastHiddenDuplicatesCount.toLocaleString()} merged`;
           dedupPill.classList.remove('hidden');
         } else {
           dedupPill.classList.add('hidden');
@@ -6771,7 +6528,7 @@
         const isActive = selectedLetter === l;
         html += `
           <button onclick="selectAlphabetLetter('${l}')"
-                  class="px-1.5 py-0.5 rounded transition ${isActive ? 'bg-red-600 text-white font-black shadow' : 'text-slate-400 hover:text-white hover:bg-slate-800'}">
+                  class="px-1.5 py-0.5 rounded transition ${isActive ? 'bg-[#2563eb] text-white font-semibold' : 'text-[#8b93a6] hover:text-white hover:bg-white/[0.06]'}">
             ${l}
           </button>
         `;
@@ -6794,12 +6551,16 @@
 
     function setGridDensity(density) {
       gridDensity = density;
+      const densityWidths = { compact: 124, standard: 154, large: 190 };
+      customCoverZoomWidth = densityWidths[density] || 154;
+      const slider = document.getElementById('cover-zoom-slider');
+      if (slider) slider.value = String(customCoverZoomWidth);
       ['compact', 'standard', 'large'].forEach(d => {
         const btn = document.getElementById(`density-btn-${d}`);
         if (btn) {
           btn.className = (d === density)
-            ? 'px-2 py-0.5 rounded bg-slate-800 text-white font-bold'
-            : 'px-2 py-0.5 rounded text-slate-400 hover:text-white';
+            ? 'flex-1 px-1.5 py-1 rounded-md bg-white/[0.1] text-white font-medium'
+            : 'flex-1 px-1.5 py-1 rounded-md text-[#8b93a6] hover:text-white';
         }
       });
       renderDesktopGames();
@@ -7065,25 +6826,27 @@
       if (countRecentEl) countRecentEl.innerText = games.filter(g => g.playCount > 0).length;
 
       let html = `
-        <button onclick="selectPlatform('All')" class="w-full text-left px-3 py-2 rounded-lg text-xs font-semibold flex items-center justify-between transition ${selectedPlatform === 'All' ? 'bg-red-600/20 border border-red-500/40 text-red-400 font-bold' : 'text-slate-300 hover:bg-slate-800'}">
-          <span class="flex items-center space-x-2">
-            <i class="fa-solid fa-layer-group text-slate-400"></i>
+        <button onclick="selectPlatform('All')" class="w-full text-left px-2.5 py-1.5 rounded-lg text-[12px] flex items-center justify-between transition ${selectedPlatform === 'All' ? 'bg-blue-500/15 text-[#eceff4] font-medium' : 'text-[#c7cedd] hover:bg-white/[0.05] hover:text-white'}">
+          <span class="flex items-center gap-2.5">
+            <i class="fa-solid fa-layer-group ${selectedPlatform === 'All' ? 'text-blue-400' : 'text-[#6d7588]'} w-4 text-center text-[11px]"></i>
             <span>All Platforms</span>
           </span>
-          <span class="text-[10px] px-1.5 py-0.5 rounded bg-slate-800 text-slate-400 tabular-nums">${totalVisibleAll.toLocaleString()}</span>
+          <span class="text-[11px] ${selectedPlatform === 'All' ? 'text-blue-300' : 'text-[#6d7588]'} tabular-nums">${totalVisibleAll.toLocaleString()}</span>
         </button>
       `;
 
       platforms.forEach(plat => {
-        const iconClass = getPlatformIconClass(plat, "fa-solid fa-gamepad text-slate-400");
+        const iconClass = getPlatformIconClass(plat, "fa-solid fa-gamepad text-[#6d7588]");
         const isActive = selectedPlatform === plat;
+        const count = counts[plat] || 0;
+        const mutedClass = (!isActive && count === 0) ? 'opacity-50 hover:opacity-90' : '';
         html += `
-          <button onclick="selectPlatform('${escapeJsAttr(plat)}')" class="w-full text-left px-3 py-2 rounded-lg text-xs font-semibold flex items-center justify-between transition ${isActive ? 'bg-red-600/20 border border-red-500/40 text-red-400 font-bold' : 'text-slate-300 hover:bg-slate-800'}">
-            <span class="flex items-center space-x-2 truncate">
-              <i class="${iconClass} w-4 text-center"></i>
+          <button onclick="selectPlatform('${escapeJsAttr(plat)}')" class="w-full text-left px-2.5 py-1.5 rounded-lg text-[12px] flex items-center justify-between transition ${mutedClass} ${isActive ? 'bg-blue-500/15 text-[#eceff4] font-medium' : 'text-[#c7cedd] hover:bg-white/[0.05] hover:text-white'}">
+            <span class="flex items-center gap-2.5 truncate">
+              <i class="${iconClass} w-4 text-center text-[11px] shrink-0"></i>
               <span class="truncate">${escapeHtml(plat)}</span>
             </span>
-            <span class="text-[10px] px-1.5 py-0.5 rounded bg-slate-800 text-slate-400 tabular-nums">${counts[plat].toLocaleString()}</span>
+            <span class="text-[11px] ${isActive ? 'text-blue-300' : 'text-[#6d7588]'} tabular-nums shrink-0 pl-2">${count.toLocaleString()}</span>
           </button>
         `;
       });
@@ -7178,11 +6941,11 @@
       let html = '';
 
       if (desktopSubView === 'grid') {
-        const minCardWidth = gridDensity === 'compact'
-          ? 115
+        const minCardWidth = customCoverZoomWidth || (gridDensity === 'compact'
+          ? 124
           : gridDensity === 'large'
-            ? 155
-            : 132;
+            ? 190
+            : 154);
 
         html = `<div class="grid" style="grid-template-columns: repeat(auto-fill, minmax(${minCardWidth}px, 1fr)); gap: ${cardSpacing}px;">`;
         paginatedGames.forEach(g => {
@@ -7193,12 +6956,12 @@
           const regMeta = getRegionMeta(g.primaryRegion || 'USA');
           const altCount = (g._alternateVersions && g._alternateVersions.length) || 1;
           
-          // Generate badge tags
+          // Generate optional badge tags (only shown when user enables Show Badges)
           let badgesHtml = '';
           if (showBadges) {
             badgesHtml += `<span class="px-1.5 py-0.5 rounded border backdrop-blur-sm text-[9px] font-bold shadow ${regMeta.badgeClass}" title="Region: ${escapeHtml((g.regions || ['USA']).join(', '))}">${regMeta.flag} ${regMeta.short}</span>`;
             if (altCount > 1 && dedupSettings.enabled) {
-              badgesHtml += `<span class="px-1.5 py-0.5 rounded bg-slate-950/90 text-emerald-300 border border-emerald-500/40 text-[9px] font-bold shadow" title="${altCount} regional/revision versions merged">${altCount}v</span>`;
+              badgesHtml += `<span class="px-1.5 py-0.5 rounded bg-slate-950/90 text-blue-300 border border-blue-500/40 text-[9px] font-bold shadow" title="${altCount} regional/revision versions merged">${altCount}v</span>`;
             } else if (g.variantTag && !dedupSettings.enabled) {
               const shortVar = g.variantTag.length > 16 ? g.variantTag.slice(0, 15) + '…' : g.variantTag;
               badgesHtml += `<span class="px-1.5 py-0.5 rounded bg-amber-950/90 text-amber-300 border border-amber-500/40 text-[9px] font-bold shadow" title="${escapeHtml(g.variantTag)}">${escapeHtml(shortVar)}</span>`;
@@ -7229,68 +6992,74 @@
             }
           }
 
+          const shortPlat = (g.platform || '')
+            .replace('Super Nintendo Entertainment System', 'SNES')
+            .replace('Nintendo Entertainment System', 'NES')
+            .replace('Nintendo Game Boy Advance', 'GBA')
+            .replace('Nintendo Game Boy Color', 'GBC')
+            .replace('Sony PlayStation', 'PlayStation');
+
           html += `
             <div onclick="selectGame('${safeId}')" ondblclick="launchGame('${safeId}')"
-                 class="game-card group relative bg-slate-900 rounded-xl overflow-hidden border cursor-pointer transition transform hover:-translate-y-1 hover:shadow-xl flex flex-col ${isSelected ? 'border-red-500 ring-2 ring-red-500/50 glow-red' : 'border-slate-800 hover:border-slate-700'}">
-              <div class="w-full bg-slate-950 relative overflow-hidden flex items-center justify-center shrink-0" style="aspect-ratio: ${cardAspectRatio};">
-                <img src="${imgSrc}" alt="${escapeHtml(g.title)}" loading="lazy" class="w-full h-full object-cover transition duration-300 group-hover:scale-105" onerror="this.src='https://images.unsplash.com/photo-1550745165-9bc0b252726f?auto=format&fit=crop&w=600&q=80'">
-                
-                <!-- Favorite Star -->
-                <button onclick="event.stopPropagation(); toggleFavorite('${safeId}')" class="absolute top-2 right-2 w-7 h-7 rounded-full bg-slate-950/80 backdrop-blur border border-slate-700 flex items-center justify-center text-xs shadow hover:scale-110 transition z-10">
-                  <i class="${g.favorite ? 'fa-solid text-amber-400' : 'fa-regular text-slate-400'} fa-star"></i>
+                 class="game-card group relative bg-[#161920] rounded-xl overflow-hidden border cursor-pointer transition-all duration-150 flex flex-col ${isSelected ? 'lgl-card-selected' : 'border-white/[0.06] hover:border-white/[0.18]'}">
+              <div class="w-full bg-[#0d0f14] relative overflow-hidden flex items-center justify-center shrink-0" style="aspect-ratio: ${cardAspectRatio};">
+                <img src="${imgSrc}" alt="${escapeHtml(g.title)}" loading="lazy" class="w-full h-full object-cover transition duration-300 group-hover:scale-[1.03]" onerror="this.src='https://images.unsplash.com/photo-1550745165-9bc0b252726f?auto=format&fit=crop&w=600&q=80'">
+
+                <!-- Subtle Favorite Star (visible when favorited or on hover) -->
+                <button onclick="event.stopPropagation(); toggleFavorite('${safeId}')" class="absolute top-2 right-2 w-7 h-7 rounded-full bg-black/55 backdrop-blur-sm flex items-center justify-center text-xs transition z-10 ${g.favorite ? 'opacity-100 text-amber-400' : 'opacity-0 group-hover:opacity-100 text-white/75 hover:text-amber-400'}" title="Toggle favorite">
+                  <i class="${g.favorite ? 'fa-solid' : 'fa-regular'} fa-star"></i>
                 </button>
 
-                <!-- Badges Overlay Bar -->
-                <div class="absolute bottom-2 left-2 right-2 flex flex-wrap items-center gap-1 z-10 pointer-events-none">
-                  ${badgesHtml}
-                </div>
+                <!-- Hover-only Quick Play (Cartridges / Heroic style) -->
+                <button onclick="event.stopPropagation(); launchGame('${safeId}')" class="absolute bottom-2 right-2 w-8 h-8 rounded-full bg-[#2563eb] hover:bg-[#1d4ed8] text-white shadow-lg flex items-center justify-center opacity-0 group-hover:opacity-100 transition z-10" title="Play ${escapeHtml(g.title)}">
+                  <i class="fa-solid fa-play text-[10px] ml-0.5"></i>
+                </button>
+
+                ${badgesHtml ? `<div class="absolute bottom-2 left-2 right-11 flex flex-wrap items-center gap-1 z-10 pointer-events-none">${badgesHtml}</div>` : ''}
               </div>
-              <div class="p-2.5 flex-1 flex flex-col justify-between min-w-0">
-                <div class="font-bold text-xs text-slate-100 whitespace-normal break-words leading-snug" title="${escapeHtml(g.title)}">${escapeHtml(g.title)}</div>
-                <div class="flex items-center justify-between mt-1.5 text-[10px] text-slate-400 min-w-0">
-                  <span class="truncate pr-1">${escapeHtml((g.platform || '').replace('Entertainment System', '').replace('Sony ', ''))}</span>
-                  <span class="text-amber-400 shrink-0"><i class="fa-solid fa-star mr-0.5"></i>${escapeHtml(g.rating || '4.5')}</span>
-                </div>
+              <div class="px-3 py-2.5 flex-1 flex flex-col justify-start min-w-0">
+                <div class="font-medium text-[13px] text-[#eceff4] whitespace-normal break-words leading-snug" title="${escapeHtml(g.title)}">${escapeHtml(g.title)}</div>
+                <div class="text-[11px] text-[#8b93a6] truncate mt-0.5">${escapeHtml(shortPlat)}</div>
               </div>
             </div>
           `;
         });
         html += `</div>`;
       } else if (desktopSubView === 'wall') {
-        const wallMinWidth = gridDensity === 'compact' ? 92 : gridDensity === 'large' ? 144 : 112;
-        html = `<div class="grid gap-2" style="grid-template-columns: repeat(auto-fill, minmax(${wallMinWidth}px, 1fr));">`;
+        const wallMinWidth = customCoverZoomWidth ? Math.round(customCoverZoomWidth * 0.85) : (gridDensity === 'compact' ? 96 : gridDensity === 'large' ? 156 : 122);
+        html = `<div class="grid gap-3" style="grid-template-columns: repeat(auto-fill, minmax(${wallMinWidth}px, 1fr));">`;
         paginatedGames.forEach(g => {
           const isSelected = g.id === selectedGameId;
           const imgSrc = safeImgSrc(getGameCardImage(g));
           const safeId = escapeJsAttr(g.id);
           html += `
             <div onclick="selectGame('${safeId}')" ondblclick="launchGame('${safeId}')"
-                 class="game-card aspect-[3/4] rounded-lg overflow-hidden border cursor-pointer relative group transition ${isSelected ? 'border-red-500 ring-4 ring-red-500/60 scale-105 z-10' : 'border-slate-800 opacity-85 hover:opacity-100'}">
+                 class="game-card aspect-[3/4] rounded-xl overflow-hidden border cursor-pointer relative group transition ${isSelected ? 'lgl-card-selected z-10' : 'border-white/[0.06] opacity-90 hover:opacity-100 hover:border-white/[0.18]'}">
               <img src="${imgSrc}" loading="lazy" class="w-full h-full object-cover" onerror="this.src='https://images.unsplash.com/photo-1550745165-9bc0b252726f?auto=format&fit=crop&w=600&q=80'">
-              <div class="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/30 to-transparent opacity-0 group-hover:opacity-100 transition p-2 flex items-end">
-                <span class="text-[10px] font-bold text-white whitespace-normal break-words leading-tight">${escapeHtml(g.title)}</span>
+              <div class="absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-transparent opacity-0 group-hover:opacity-100 transition p-2.5 flex items-end">
+                <span class="text-xs font-medium text-white whitespace-normal break-words leading-tight">${escapeHtml(g.title)}</span>
               </div>
             </div>
           `;
         });
         html += `</div>`;
       } else if (desktopSubView === 'list') {
-        const cellPad = gridDensity === 'compact' ? 'px-3 py-1.5' : gridDensity === 'large' ? 'px-3 py-4' : 'p-3';
+        const cellPad = gridDensity === 'compact' ? 'px-3 py-1.5' : gridDensity === 'large' ? 'px-3 py-3.5' : 'px-3 py-2.5';
         html = `
-          <div class="bg-slate-900 rounded-xl border border-slate-800 overflow-x-auto text-xs">
+          <div class="bg-[#161920] rounded-xl border border-white/[0.07] overflow-x-auto text-xs">
             <table class="w-full text-left min-w-[640px]">
-              <thead class="bg-slate-950/80 text-slate-400 font-bold border-b border-slate-800">
+              <thead class="bg-[#111318]/60 text-[#8b93a6] font-medium border-b border-white/[0.07]">
                 <tr>
                   <th class="${cellPad}">Title</th>
-                  <th class="${cellPad}">Region / Version</th>
+                  <th class="${cellPad}">Region</th>
                   <th class="${cellPad}">Platform</th>
                   <th class="${cellPad}">Developer</th>
                   <th class="${cellPad}">Year</th>
                   <th class="${cellPad}">Rating</th>
-                  <th class="${cellPad}">Play Count</th>
+                  <th class="${cellPad}">Plays</th>
                 </tr>
               </thead>
-              <tbody class="divide-y divide-slate-800/50">
+              <tbody class="divide-y divide-white/[0.05]">
         `;
         paginatedGames.forEach(g => {
           ensureGameRegionMetadata(g);
@@ -7299,22 +7068,19 @@
           const regMeta = getRegionMeta(g.primaryRegion || 'USA');
           html += `
             <tr onclick="selectGame('${safeId}')" ondblclick="launchGame('${safeId}')"
-                class="cursor-pointer transition ${isSelected ? 'bg-red-600/20 text-white font-bold' : 'hover:bg-slate-800/60 text-slate-300'}">
-              <td class="${cellPad} flex items-center space-x-2">
+                class="cursor-pointer transition ${isSelected ? 'bg-blue-500/15 text-white font-medium' : 'hover:bg-white/[0.04] text-[#c7cedd]'}">
+              <td class="${cellPad} flex items-center gap-2.5">
                 <button onclick="event.stopPropagation(); toggleFavorite('${safeId}')" class="text-xs shrink-0">
-                  ${g.favorite ? `<i class="fa-solid fa-star text-amber-400"></i>` : `<i class="fa-regular fa-star text-slate-600"></i>`}
+                  ${g.favorite ? `<i class="fa-solid fa-star text-amber-400"></i>` : `<i class="fa-regular fa-star text-[#555d70] hover:text-amber-400"></i>`}
                 </button>
                 <span class="whitespace-normal break-words leading-snug">${escapeHtml(g.title)}</span>
               </td>
-              <td class="${cellPad} text-slate-300">
-                <span class="px-1.5 py-0.5 rounded border text-[10px] ${regMeta.badgeClass}">${regMeta.flag} ${escapeHtml((g.regions || ['USA']).join(', '))}</span>
-                ${g.variantTag ? `<span class="ml-1 text-[10px] text-amber-400">(${escapeHtml(g.variantTag)})</span>` : ''}
-              </td>
-              <td class="${cellPad} text-slate-400">${escapeHtml(g.platform)}</td>
-              <td class="${cellPad} text-slate-400">${escapeHtml(g.developer)}</td>
-              <td class="${cellPad} text-slate-400">${escapeHtml(g.releaseYear)}</td>
-              <td class="${cellPad} text-amber-400"><i class="fa-solid fa-star mr-1"></i>${escapeHtml(g.rating || '4.5')}</td>
-              <td class="${cellPad} text-slate-400">${escapeHtml(g.playCount || 0)}</td>
+              <td class="${cellPad} text-[#8b93a6]">${regMeta.flag} ${escapeHtml((g.regions || ['USA']).join(', '))}${g.variantTag ? ` <span class="text-amber-300/80">(${escapeHtml(g.variantTag)})</span>` : ''}</td>
+              <td class="${cellPad} text-[#8b93a6]">${escapeHtml(g.platform)}</td>
+              <td class="${cellPad} text-[#8b93a6]">${escapeHtml(g.developer || '—')}</td>
+              <td class="${cellPad} text-[#8b93a6] tabular-nums">${escapeHtml(g.releaseYear || '—')}</td>
+              <td class="${cellPad} text-amber-400/90 tabular-nums">${escapeHtml(g.rating || '—')}</td>
+              <td class="${cellPad} text-[#8b93a6] tabular-nums">${escapeHtml(g.playCount || 0)}</td>
             </tr>
           `;
         });
@@ -7426,157 +7192,133 @@
       const detailImgSrc = safeImgSrc(getGameCardImage(game));
 
       detailsEl.innerHTML = `
-        <div class="space-y-4">
-          <!-- Game Cover Art Preview with Click & Drop Upload -->
-          <div class="aspect-[3/4] w-full rounded-xl overflow-hidden border border-slate-700/80 shadow-2xl relative group bg-slate-950 cursor-pointer"
-               onclick="uploadLocalCoverArt('${safeGameId}')"
-               ondragover="handleSidebarDragOver(event, this)"
-               ondragleave="handleSidebarDragLeave(event, this)"
-               ondrop="handleSidebarDrop(event, '${safeGameId}')"
-               title="Click or drag & drop to upload local picture">
-            <img src="${detailImgSrc}" class="w-full h-full object-cover group-hover:scale-105 transition duration-300" onerror="this.src='https://images.unsplash.com/photo-1550745165-9bc0b252726f?auto=format&fit=crop&w=600&q=80'">
-            <div class="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity flex flex-col items-center justify-center space-y-1.5 text-white backdrop-blur-[2px]">
-              <i class="fa-solid fa-cloud-arrow-up text-2xl text-emerald-400"></i>
-              <span class="text-xs font-bold bg-slate-900/90 px-3 py-1 rounded-full border border-slate-700 shadow">Upload Local Picture</span>
+        <div class="flex flex-col">
+          <!-- Ambient Blurred Hero Backdrop + Clean Framed Cover (Playnite / GOG Galaxy / LaunchBox inspired) -->
+          <div class="relative px-5 pt-5 pb-4 overflow-hidden">
+            <img src="${detailImgSrc}" alt="" aria-hidden="true" class="absolute inset-0 w-full h-full object-cover opacity-25 blur-2xl scale-125 pointer-events-none">
+            <div class="absolute inset-0 bg-gradient-to-b from-[#161920]/40 via-[#161920]/75 to-[#161920] pointer-events-none"></div>
+            <div class="relative mx-auto max-w-[196px] aspect-[3/4] rounded-xl overflow-hidden shadow-2xl border border-white/10 bg-[#0d0f14] cursor-pointer"
+                 onclick="uploadLocalCoverArt('${safeGameId}')"
+                 ondragover="handleSidebarDragOver(event, this)"
+                 ondragleave="handleSidebarDragLeave(event, this)"
+                 ondrop="handleSidebarDrop(event, '${safeGameId}')"
+                 title="Click or drop image to replace cover art">
+              <img src="${detailImgSrc}" alt="${escapeHtml(game.title)}" class="w-full h-full object-cover" onerror="this.src='https://images.unsplash.com/photo-1550745165-9bc0b252726f?auto=format&fit=crop&w=600&q=80'">
             </div>
-            <div class="absolute bottom-3 left-3 right-3 flex items-center justify-between pointer-events-none">
-              <div class="flex flex-wrap items-center gap-1">
-                <span class="px-2 py-0.5 rounded bg-red-600 text-white font-bold text-[10px] uppercase">${escapeHtml(game.platform)}</span>
-                <span class="px-2 py-0.5 rounded border text-[10px] font-bold ${regMeta.badgeClass}">${regMeta.flag} ${escapeHtml((game.regions || ['USA']).join(', '))}</span>
-              </div>
-              <button onclick="event.stopPropagation(); toggleFavorite('${safeGameId}')" class="text-amber-400 text-lg hover:scale-125 transition pointer-events-auto">
-                <i class="${game.favorite ? 'fa-solid' : 'fa-regular'} fa-star"></i>
+          </div>
+
+          <div class="px-5 pb-6 space-y-4">
+            <!-- Title & Calm Metadata Subtitle -->
+            <div class="space-y-1">
+              <h3 class="font-semibold text-[#eceff4] text-[17px] leading-snug break-words">${escapeHtml(game.title)}</h3>
+              <div class="text-xs text-[#8b93a6] leading-relaxed">${escapeHtml(game.platform)}${game.releaseYear ? ` &middot; <span class="tabular-nums">${escapeHtml(game.releaseYear)}</span>` : ''} &middot; ${escapeHtml((game.regions || ['USA']).join(', '))}${game.rating ? ` &middot; <span class="text-amber-400/90 tabular-nums whitespace-nowrap"><i class="fa-solid fa-star text-[10px] mr-0.5"></i>${escapeHtml(game.rating)}</span>` : ''}</div>
+              ${game.romName ? `<div class="pt-0.5 text-[11px] font-mono text-[#8b93a6]">ROM: <span class="text-[#c7cedd]">${escapeHtml(game.romName)}.zip</span></div>` : ''}
+            </div>
+
+            <!-- Single Primary Play CTA + Favorite + Compact More Menu -->
+            <div class="flex items-center gap-2">
+              <button onclick="launchGame('${safeGameId}')" class="flex-1 py-2.5 px-4 bg-[#2563eb] hover:bg-[#1d4ed8] text-white rounded-lg font-semibold text-[13px] flex items-center justify-center gap-2 shadow-sm transition">
+                <i class="${isSteamGame ? 'fa-brands fa-steam' : 'fa-solid fa-play text-[11px]'}"></i>
+                <span>${isSteamGame ? 'Play via Steam' : 'Play'}</span>
               </button>
-            </div>
-          </div>
-
-          <!-- Cover Art Actions Row: Upload Local Picture + Art Studio -->
-          <div class="grid grid-cols-2 gap-2">
-            <button onclick="uploadLocalCoverArt('${safeGameId}')" class="py-2 bg-slate-950 hover:bg-slate-800 border border-slate-700 hover:border-emerald-400 text-emerald-300 rounded-lg text-xs font-bold flex items-center justify-center space-x-1.5 transition shadow">
-              <i class="fa-solid fa-upload text-emerald-400"></i>
-              <span>Upload Picture</span>
-            </button>
-            <button onclick="openAiBoxArtModal('${safeGameId}')" class="py-2 bg-gradient-to-r from-slate-900 to-slate-800 hover:from-slate-800 hover:to-slate-700 border border-slate-700 hover:border-amber-400 text-slate-200 rounded-lg text-xs font-bold flex items-center justify-center space-x-1.5 transition shadow">
-              <i class="fa-solid fa-wand-magic-sparkles text-amber-400"></i>
-              <span>Art Studio</span>
-            </button>
-          </div>
-
-          <!-- Play Button -->
-          <button onclick="launchGame('${safeGameId}')" class="w-full py-3 ${isSteamGame ? 'bg-blue-600 hover:bg-blue-500 shadow-blue-900/40 border-blue-400/50' : 'bg-red-600 hover:bg-red-500 shadow-red-900/40 border-red-400/50'} text-white rounded-lg font-black text-sm tracking-wider uppercase shadow-lg border flex items-center justify-center space-x-2 transition transform hover:scale-[1.02]">
-            <i class="${isSteamGame ? 'fa-brands fa-steam' : 'fa-solid fa-play'}"></i>
-            <span>${isSteamGame ? 'LAUNCH VIA STEAM' : 'PLAY NATIVE LINUX'}</span>
-          </button>
-
-          <!-- Progress Status Toggles -->
-          <div class="grid grid-cols-2 gap-2 text-[11px]">
-            <button onclick="toggleGameCompleted('${safeGameId}')" class="py-1.5 px-2 rounded-lg border font-bold flex items-center justify-center space-x-1.5 transition ${game.completed ? 'bg-emerald-950/80 border-emerald-500/60 text-emerald-300' : 'bg-slate-950 border-slate-800 text-slate-400 hover:text-slate-200'}">
-              <i class="fa-solid fa-circle-check ${game.completed ? 'text-emerald-400' : 'text-slate-600'}"></i>
-              <span>${game.completed ? 'Completed ✓' : 'Mark Completed'}</span>
-            </button>
-            <button onclick="toggleGameInProgress('${safeGameId}')" class="py-1.5 px-2 rounded-lg border font-bold flex items-center justify-center space-x-1.5 transition ${game.inProgress ? 'bg-cyan-950/80 border-cyan-500/60 text-cyan-300' : 'bg-slate-950 border-slate-800 text-slate-400 hover:text-slate-200'}">
-              <i class="fa-solid fa-hourglass-half ${game.inProgress ? 'text-cyan-400' : 'text-slate-600'}"></i>
-              <span>${game.inProgress ? 'In Progress' : 'In Progress'}</span>
-            </button>
-          </div>
-
-          ${versionsSelectorHtml}
-
-          <!-- Quick Actions: FPS Tuning Lab + Steam Deck Export -->
-          <div class="grid grid-cols-2 gap-2">
-            <button onclick="openPerformanceModal('${escapeJsAttr(game.platform)}', '${safeGameId}')" class="py-2 bg-slate-950 hover:bg-slate-800 border border-slate-700 hover:border-amber-400 text-amber-300 rounded-lg text-xs font-bold flex items-center justify-center space-x-1.5 transition shadow" title="Calibrate refresh rate, FPS, and emulator settings">
-              <i class="fa-solid fa-gauge-high text-amber-400"></i>
-              <span>FPS & Tuning</span>
-            </button>
-            <button onclick="exportSingleGameToSteam('${safeGameId}')" class="py-2 bg-slate-950 hover:bg-slate-800 border border-slate-700 hover:border-blue-400 text-blue-300 rounded-lg text-xs font-bold flex items-center justify-center space-x-1.5 transition shadow" title="Export as Non-Steam shortcut with grid covers for Steam Deck / Steam Big Picture">
-              <i class="fa-brands fa-steam text-blue-400"></i>
-              <span>To Steam Deck</span>
-            </button>
-          </div>
-
-          <!-- Documentation & Strategy Books: User Manual + 3D Strategy Guide -->
-          <div class="grid grid-cols-2 gap-2">
-            <button onclick="openStrategyGuideBook('${safeGameId}', 'walkthrough')" class="py-2 bg-gradient-to-r from-amber-950/80 to-red-950/80 hover:from-amber-900 hover:to-red-900 border border-amber-500/40 text-amber-300 rounded-lg text-xs font-bold flex items-center justify-center space-x-1.5 transition shadow" title="Open 3D Realistic Strategy Guide & Walkthrough Book">
-              <i class="fa-solid fa-book-open text-amber-400"></i>
-              <span>Strategy Guide</span>
-            </button>
-            <button onclick="openStrategyGuideBook('${safeGameId}', 'manual')" class="py-2 bg-slate-950 hover:bg-slate-800 border border-slate-700 hover:border-cyan-400 text-cyan-300 rounded-lg text-xs font-bold flex items-center justify-center space-x-1.5 transition shadow" title="Open Official Instruction Manual Booklet">
-              <i class="fa-solid fa-file-lines text-cyan-400"></i>
-              <span>User Manual</span>
-            </button>
-          </div>
-
-          <!-- Video Snap & Cheats Row -->
-          <div class="grid grid-cols-2 gap-2">
-            <button onclick="openVideoTrailerModal('${safeGameId}')" class="py-2 bg-slate-950 hover:bg-slate-800 border border-slate-700 hover:border-blue-400 text-blue-300 rounded-lg text-xs font-bold flex items-center justify-center space-x-1.5 transition shadow" title="Watch Video Snap & Gameplay Trailer">
-              <i class="fa-solid fa-film text-blue-400"></i>
-              <span>Video Preview</span>
-            </button>
-            <button onclick="openCheatsModal('${safeGameId}')" class="py-2 bg-slate-950 hover:bg-slate-800 border border-slate-700 hover:border-amber-400 text-amber-300 rounded-lg text-xs font-bold flex items-center justify-center space-x-1.5 transition shadow" title="Configure Game Genie & Action Replay Cheats">
-              <i class="fa-solid fa-key text-amber-400"></i>
-              <span>Cheats Manager</span>
-            </button>
-          </div>
-
-          <!-- Controller Profile & Custom Mapping Deck -->
-          <div class="p-2.5 bg-slate-950/80 rounded-xl border border-slate-800 space-y-2">
-            <div class="flex items-center justify-between">
-              <div class="flex items-center space-x-2">
-                <i class="fa-solid fa-gamepad ${game.controllerConfig?.mode === 'custom' ? 'text-emerald-400' : 'text-blue-400'} text-xs"></i>
-                <span class="text-[11px] font-bold text-slate-300">Controller Settings</span>
-              </div>
-              <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full ${game.controllerConfig?.mode === 'custom' ? 'bg-emerald-950/80 text-emerald-300 border border-emerald-500/40' : 'bg-slate-800 text-slate-300 border border-slate-700'}">
-                ${game.controllerConfig?.mode === 'custom' ? 'Custom Remap' : 'Emulator Default'}
-              </span>
-            </div>
-            <div class="flex items-center justify-between text-[10px] text-slate-400">
-              <span>${game.controllerConfig?.mode === 'custom' ? 'Custom buttons & deadzone active' : 'Standard emulator core layout'}</span>
-              <button onclick="openGamepadStudioForGame('${safeGameId}')" class="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 text-slate-200 hover:text-white rounded font-semibold flex items-center space-x-1 border border-slate-700 transition" title="Configure custom buttons and deadzones for this game">
-                <i class="fa-solid fa-sliders text-arch-blue text-[10px]"></i>
-                <span>Configure</span>
+              <button onclick="toggleFavorite('${safeGameId}')" class="w-10 h-10 rounded-lg bg-[#1e222b] hover:bg-[#252a36] border border-white/[0.08] flex items-center justify-center transition ${game.favorite ? 'text-amber-400' : 'text-[#8b93a6] hover:text-white'}" title="${game.favorite ? 'Remove from favorites' : 'Add to favorites'}">
+                <i class="${game.favorite ? 'fa-solid' : 'fa-regular'} fa-star text-sm"></i>
               </button>
+              <div class="relative dropdown-menu-container">
+                <button onclick="toggleMenuDropdown('dropdown-game-actions')" class="w-10 h-10 rounded-lg bg-[#1e222b] hover:bg-[#252a36] border border-white/[0.08] text-[#c7cedd] hover:text-white flex items-center justify-center transition" title="More game actions">
+                  <i class="fa-solid fa-ellipsis text-sm"></i>
+                </button>
+                <div id="dropdown-game-actions" class="dropdown-flyout hidden absolute top-full right-0 mt-1.5 w-56 max-h-[calc(100vh-370px)] overflow-y-auto lgl-popover py-1 z-50 text-[11.5px] divide-y divide-white/[0.07]">
+                  <div class="py-1">
+                    <button onclick="toggleGameCompleted('${safeGameId}'); closeAllDropdowns();" class="w-full text-left px-3 py-1.5 hover:bg-white/[0.06] text-[#dce1ec] flex items-center gap-2.5">
+                      <i class="fa-solid fa-circle-check ${game.completed ? 'text-emerald-400' : 'text-[#8b93a6]'} w-4 text-center"></i>
+                      <span>${game.completed ? 'Unmark completed' : 'Mark completed'}</span>
+                    </button>
+                    <button onclick="toggleGameInProgress('${safeGameId}'); closeAllDropdowns();" class="w-full text-left px-3 py-1.5 hover:bg-white/[0.06] text-[#dce1ec] flex items-center gap-2.5">
+                      <i class="fa-solid fa-hourglass-half ${game.inProgress ? 'text-blue-400' : 'text-[#8b93a6]'} w-4 text-center"></i>
+                      <span>${game.inProgress ? 'Clear in progress' : 'Mark in progress'}</span>
+                    </button>
+                  </div>
+                  <div class="py-1">
+                    <button onclick="openGamepadStudioForGame('${safeGameId}'); closeAllDropdowns();" class="w-full text-left px-3 py-1.5 hover:bg-white/[0.06] text-[#dce1ec] flex items-center gap-2.5">
+                      <i class="fa-solid fa-gamepad text-[#8b93a6] w-4 text-center"></i><span>Controller settings</span>
+                    </button>
+                    <button onclick="openPerformanceModal('${escapeJsAttr(game.platform)}', '${safeGameId}'); closeAllDropdowns();" class="w-full text-left px-3 py-1.5 hover:bg-white/[0.06] text-[#dce1ec] flex items-center gap-2.5">
+                      <i class="fa-solid fa-gauge-high text-[#8b93a6] w-4 text-center"></i><span>FPS &amp; hardware tuning</span>
+                    </button>
+                    <button onclick="openStrategyGuideBook('${safeGameId}', 'walkthrough'); closeAllDropdowns();" class="w-full text-left px-3 py-1.5 hover:bg-white/[0.06] text-[#dce1ec] flex items-center gap-2.5">
+                      <i class="fa-solid fa-book-open text-[#8b93a6] w-4 text-center"></i><span>Strategy guide</span>
+                    </button>
+                    <button onclick="openStrategyGuideBook('${safeGameId}', 'manual'); closeAllDropdowns();" class="w-full text-left px-3 py-1.5 hover:bg-white/[0.06] text-[#dce1ec] flex items-center gap-2.5">
+                      <i class="fa-solid fa-file-lines text-[#8b93a6] w-4 text-center"></i><span>User manual</span>
+                    </button>
+                    <button onclick="openVideoTrailerModal('${safeGameId}'); closeAllDropdowns();" class="w-full text-left px-3 py-1.5 hover:bg-white/[0.06] text-[#dce1ec] flex items-center gap-2.5">
+                      <i class="fa-solid fa-film text-[#8b93a6] w-4 text-center"></i><span>Video preview</span>
+                    </button>
+                    <button onclick="openCheatsModal('${safeGameId}'); closeAllDropdowns();" class="w-full text-left px-3 py-1.5 hover:bg-white/[0.06] text-[#dce1ec] flex items-center gap-2.5">
+                      <i class="fa-solid fa-key text-[#8b93a6] w-4 text-center"></i><span>Cheats manager</span>
+                    </button>
+                    <button onclick="exportSingleGameToSteam('${safeGameId}'); closeAllDropdowns();" class="w-full text-left px-3 py-1.5 hover:bg-white/[0.06] text-[#dce1ec] flex items-center gap-2.5">
+                      <i class="fa-brands fa-steam text-[#8b93a6] w-4 text-center"></i><span>Export to Steam Deck</span>
+                    </button>
+                  </div>
+                  <div class="py-1">
+                    <button onclick="openAiBoxArtModal('${safeGameId}'); closeAllDropdowns();" class="w-full text-left px-3 py-1.5 hover:bg-white/[0.06] text-[#dce1ec] flex items-center gap-2.5">
+                      <i class="fa-solid fa-wand-magic-sparkles text-[#8b93a6] w-4 text-center"></i><span>Cover art studio</span>
+                    </button>
+                    <button onclick="uploadLocalCoverArt('${safeGameId}'); closeAllDropdowns();" class="w-full text-left px-3 py-1.5 hover:bg-white/[0.06] text-[#dce1ec] flex items-center gap-2.5">
+                      <i class="fa-solid fa-upload text-[#8b93a6] w-4 text-center"></i><span>Upload local cover...</span>
+                    </button>
+                    <button onclick="openEditGameModal('${safeGameId}'); closeAllDropdowns();" class="w-full text-left px-3 py-1.5 hover:bg-white/[0.06] text-[#dce1ec] flex items-center gap-2.5">
+                      <i class="fa-solid fa-pen-to-square text-[#8b93a6] w-4 text-center"></i><span>Edit game metadata...</span>
+                    </button>
+                  </div>
+                  <div class="py-1">
+                    <button onclick="deleteGame('${safeGameId}'); closeAllDropdowns();" class="w-full text-left px-3 py-1.5 hover:bg-white/[0.06] text-rose-400 flex items-center gap-2.5">
+                      <i class="fa-solid fa-trash-can w-4 text-center"></i><span>Remove from library</span>
+                    </button>
+                  </div>
+                </div>
+              </div>
             </div>
-          </div>
 
-          <!-- Launch Mode Override & Actions -->
-          <div class="flex items-center justify-between text-xs pt-1 border-t border-slate-800">
-            <button onclick="openEditGameModal('${safeGameId}')" class="text-xs text-arch-blue hover:underline flex items-center space-x-1">
-              <i class="fa-solid fa-pen-to-square"></i>
-              <span>Edit Game</span>
-            </button>
-            <button onclick="deleteGame('${safeGameId}')" class="text-xs text-red-400 hover:underline flex items-center space-x-1">
-              <i class="fa-solid fa-trash-can"></i>
-              <span>Remove</span>
-            </button>
-          </div>
+            <!-- Quiet inline status chips (only when active) -->
+            ${(game.completed || game.inProgress || game.controllerConfig?.mode === 'custom') ? `
+              <div class="flex flex-wrap gap-1.5 text-[11px]">
+                ${game.completed ? `<span class="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 font-medium">Completed</span>` : ''}
+                ${game.inProgress ? `<span class="px-2 py-0.5 rounded-full bg-blue-500/15 text-blue-300 font-medium">In progress</span>` : ''}
+                ${game.controllerConfig?.mode === 'custom' ? `<span class="px-2 py-0.5 rounded-full bg-white/[0.07] text-[#dce1ec] font-medium">Custom controller</span>` : ''}
+              </div>
+            ` : ''}
 
-          <!-- Metadata Details -->
-          <div class="space-y-2 text-xs border-t border-slate-800 pt-3">
-            <h3 class="font-extrabold text-white text-base leading-tight break-words">${escapeHtml(game.title)}</h3>
-            ${game.romName ? `<div class="text-[11px] font-mono text-amber-400 font-bold flex items-center space-x-1.5 bg-amber-950/40 border border-amber-500/30 px-2 py-0.5 rounded w-fit"><i class="fa-solid fa-microchip text-[10px]"></i><span>Arcade ROM: <strong class="text-amber-200">${escapeHtml(game.romName)}.zip</strong></span></div>` : ''}
+            ${versionsSelectorHtml}
 
-            <div class="grid grid-cols-2 gap-2 text-slate-400 pt-1">
-              <div><span class="block text-[10px] text-slate-500 uppercase">Developer</span> <span class="font-semibold text-slate-200 break-words">${escapeHtml(game.developer || 'Unknown')}</span></div>
-              <div><span class="block text-[10px] text-slate-500 uppercase">Publisher</span> <span class="font-semibold text-slate-200 break-words">${escapeHtml(game.publisher || 'Unknown')}</span></div>
-              <div><span class="block text-[10px] text-slate-500 uppercase">Release Year</span> <span class="font-semibold text-slate-200">${escapeHtml(game.releaseYear || 'N/A')}</span></div>
-              <div><span class="block text-[10px] text-slate-500 uppercase">Rating</span> <span class="font-semibold text-amber-400"><i class="fa-solid fa-star mr-1"></i>${escapeHtml(game.rating || 5.0)}</span></div>
-              <div><span class="block text-[10px] text-slate-500 uppercase">Play Count</span> <span class="font-semibold text-slate-200">${escapeHtml(game.playCount || 0)} times</span></div>
-              <div><span class="block text-[10px] text-slate-500 uppercase">Last Played</span> <span class="font-semibold text-slate-200">${escapeHtml(game.lastPlayed || 'Never')}</span></div>
+            <!-- Overview -->
+            <div class="pt-3 border-t border-white/[0.07] space-y-1.5">
+              <div class="text-[11px] font-medium text-[#6d7588]">Overview</div>
+              <p class="text-[12.5px] text-[#c7cedd] leading-relaxed break-words">${escapeHtml(game.notes || 'No description available.')}</p>
             </div>
-          </div>
 
-          <!-- Notes / Description -->
-          <div class="border-t border-slate-800 pt-3 text-xs space-y-1">
-            <span class="text-[10px] font-bold text-slate-500 uppercase tracking-wider">Overview / Notes</span>
-            <p class="text-slate-300 leading-relaxed bg-slate-950 p-2.5 rounded-lg border border-slate-800/80 max-h-32 overflow-y-auto break-words">${escapeHtml(game.notes || 'No description available.')}</p>
-          </div>
-
-          <!-- Native CLI Target Path -->
-          <div class="border-t border-slate-800 pt-3 text-xs space-y-1">
-            <span class="text-[10px] font-bold text-arch-blue uppercase tracking-wider"><i class="fa-solid fa-folder-open mr-1"></i> Native ROM Path</span>
-            <div class="p-2 bg-slate-950 rounded border border-slate-800 font-mono text-[10px] text-slate-400 break-all select-all">
-              ${escapeHtml(game.applicationPath)}
+            <!-- Scannable Metadata Grid -->
+            <div class="pt-3 border-t border-white/[0.07] grid grid-cols-2 gap-x-3 gap-y-2.5 text-xs">
+              <div><span class="block text-[11px] text-[#6d7588]">Developer</span><span class="text-[#dce1ec] break-words">${escapeHtml(game.developer || 'Unknown')}</span></div>
+              <div><span class="block text-[11px] text-[#6d7588]">Publisher</span><span class="text-[#dce1ec] break-words">${escapeHtml(game.publisher || 'Unknown')}</span></div>
+              <div><span class="block text-[11px] text-[#6d7588]">Genre</span><span class="text-[#dce1ec] break-words">${escapeHtml(game.genre || '—')}</span></div>
+              <div><span class="block text-[11px] text-[#6d7588]">Released</span><span class="text-[#dce1ec] tabular-nums">${escapeHtml(game.releaseYear || '—')}</span></div>
+              <div><span class="block text-[11px] text-[#6d7588]">Plays</span><span class="text-[#dce1ec] tabular-nums">${escapeHtml(game.playCount || 0)}</span></div>
+              <div><span class="block text-[11px] text-[#6d7588]">Last played</span><span class="text-[#dce1ec] break-words">${escapeHtml(game.lastPlayed || 'Never')}</span></div>
             </div>
+
+            <!-- Collapsible File Path -->
+            <details class="pt-3 border-t border-white/[0.07] text-xs group">
+              <summary class="text-[11px] font-medium text-[#6d7588] hover:text-[#c7cedd] cursor-pointer select-none list-none flex items-center justify-between">
+                <span>File location</span>
+                <i class="fa-solid fa-chevron-right text-[9px] transition-transform group-open:rotate-90"></i>
+              </summary>
+              <div class="mt-2 p-2.5 bg-[#111318] rounded-lg border border-white/[0.06] font-mono text-[10px] text-[#8b93a6] break-all select-all">
+                ${escapeHtml(game.applicationPath)}
+              </div>
+            </details>
           </div>
         </div>
       `;
@@ -7608,9 +7350,9 @@
         const btn = document.getElementById(`view-btn-${v}`);
         if (btn) {
           if (v === view) {
-            btn.className = "px-2 py-1 rounded text-xs text-red-400 bg-slate-800 font-medium";
+            btn.className = "px-2 py-1 rounded-md text-xs text-white bg-white/[0.1]";
           } else {
-            btn.className = "px-2 py-1 rounded text-xs text-slate-400 hover:text-white";
+            btn.className = "px-2 py-1 rounded-md text-xs text-[#8b93a6] hover:text-white";
           }
         }
         const chk = document.getElementById(`check-view-${v}`);
@@ -7949,6 +7691,12 @@
           e.preventDefault();
           const s = document.getElementById('desktop-search');
           if (s) { s.focus(); s.select(); }
+          return;
+        }
+
+        if (e.ctrlKey && !e.shiftKey && e.key.toLowerCase() === 't') {
+          e.preventDefault();
+          toggleDetailsSidebar();
           return;
         }
 
@@ -10607,7 +10355,7 @@
         openModal('modal-about');
         playSfx('select');
       } else {
-        showToast('Linux Game Launcher v1.0 — Arch Linux Native Edition');
+        showToast('Linux Game Launcher v1.1 — Native Desktop Edition');
         openSystemDiagnosticsModal();
       }
     }
@@ -10738,7 +10486,7 @@
       } else if (currentTheme === 'classic') {
         body.className = "h-full font-sans antialiased select-none overflow-hidden bg-zinc-950 text-slate-100 theme-classic";
       } else {
-        body.className = "h-full font-sans antialiased select-none overflow-hidden bg-slate-950 text-slate-100";
+        body.className = "h-full antialiased select-none overflow-hidden bg-[#111318] text-[#eceff4]";
       }
     }
 
@@ -10838,9 +10586,9 @@
         currentTheme: 'dark',
         currentArrangeBy: 'title_asc',
         currentImageGroup: 'boxes',
-        showBadges: true,
+        showBadges: false,
         cardAspectRatio: 0.75,
-        cardSpacing: 16,
+        cardSpacing: 18,
         defaultShaderPreset: 'crt-lottes',
         discordRpcEnabled: true,
         enableDebugLog: true,

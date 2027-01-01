@@ -1,4 +1,4 @@
-# Linux Game Launcher v1.0
+# Linux Game Launcher v1.1
 
 <p align="center">
   <img src="./assets/linux-game-launcher.svg" alt="Linux Game Launcher Logo" width="88" />
@@ -10,7 +10,7 @@
 
 <p align="center">
   <a href="https://github.com/Deathbringer74/linux-game-launcher/actions"><img src="https://img.shields.io/github/actions/workflow/status/Deathbringer74/linux-game-launcher/ci.yml?branch=main&amp;label=CI" alt="CI Status" /></a>
-  <a href="https://github.com/Deathbringer74/linux-game-launcher/releases"><img src="https://img.shields.io/badge/release-v1.0.0-blue" alt="Release v1.0.0" /></a>
+  <a href="https://github.com/Deathbringer74/linux-game-launcher/releases"><img src="https://img.shields.io/badge/release-v1.1.0-blue" alt="Release v1.1.0" /></a>
   <a href="./LICENSE"><img src="https://img.shields.io/badge/license-MIT-emerald" alt="MIT License" /></a>
   <img src="https://img.shields.io/badge/platform-Linux%20x86__64-informational" alt="Linux x86_64" />
   <img src="https://img.shields.io/badge/platforms-105%2B%20supported-purple" alt="105+ Platforms" />
@@ -31,8 +31,10 @@
   <img src="./docs/images/02-couch-mode-wheel.png" alt="Linux Game Launcher 10-Foot Couch Mode" width="49%" />
 </p>
 <p align="center">
-  <em>Left: Desktop Mode with responsive wrapped titles, region filters, and 1G1R deduplication · Right: 10-Foot Couch Mode with 3D Wheel &amp; controller navigation (<code>F12</code>)</em>
+  <em>Left: Clean v1.1 Desktop Mode with single header bar, blurred cover-art details pane (<code>Ctrl+T</code>), cover zoom slider, and 1G1R deduplication · Right: 10-Foot Couch Mode with 3D Wheel &amp; controller navigation (<code>F12</code>)</em>
 </p>
+
+> **What's New in v1.1 — Clean Native UI Overhaul:** Rebuilt from the ground up using lessons from LaunchBox Desktop, Playnite, GOG Galaxy 2.0, Heroic, and Cartridges GTK4. Collapsed 4 stacked toolbars into a single calm `52px` header bar (`Library`, `Tools`, centered search, `+ Add`, unified `Filter` popover, `Ctrl+T` details pane toggle, and Couch Mode), introduced a LaunchBox-style bottom cover-zoom slider, a blurred hero-backdrop game details pane with a single **Play** button + `⋯` action menu, and uncluttered default poster cards (optional badges remain 1 click away inside `Filter`). Every single studio, platform, and plugin hook stays intact.
 
 ---
 

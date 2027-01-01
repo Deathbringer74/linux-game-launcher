@@ -1,7 +1,7 @@
 {
   "name": "linux-game-launcher",
-  "version": "1.0.0",
-  "description": "Linux Game Launcher v1.0 - Native Linux Game Frontend",
+  "version": "1.1.0",
+  "description": "Linux Game Launcher v1.1 - Native Linux Game Frontend",
   "main": "main.js",
   "bin": {
     "linux-game-launcher": "./linux-game-launcher"

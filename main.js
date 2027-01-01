@@ -109,8 +109,8 @@ function createWindow() {
     height: Math.min(768, screenHeight),
     minWidth: 960,
     minHeight: 600,
-    title: "Linux Game Launcher v1.0",
-    backgroundColor: '#020617', // slate-950
+    title: "Linux Game Launcher v1.1",
+    backgroundColor: '#111318',
     show: false,
     fullscreen: isFullscreenArg,
     autoHideMenuBar: true,
@@ -12271,7 +12271,7 @@ function sendDiscordRpcFrame(game, isRunning) {
         large_image: 'game_controller',
         large_text: game.title,
         small_image: 'linux_logo',
-        small_text: 'Linux Game Launcher v1.0'
+        small_text: 'Linux Game Launcher v1.1'
       },
       instance: true
     } : null;

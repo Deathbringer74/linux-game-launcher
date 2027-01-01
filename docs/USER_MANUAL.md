@@ -1,6 +1,6 @@
-# Linux Game Launcher v1.0 — Illustrated User Manual
+# Linux Game Launcher v1.1 — Illustrated User Manual
 
-Welcome to the complete step-by-step guide for **Linux Game Launcher v1.0**, a standalone native Linux game launcher and 10-foot **Couch Mode** frontend for RetroArch/Libretro cores, standalone emulators, PC stores, and native Linux games.
+Welcome to the complete step-by-step guide for **Linux Game Launcher v1.1**, a standalone native Linux game launcher and 10-foot **Couch Mode** frontend for RetroArch/Libretro cores, standalone emulators, PC stores, and native Linux games.
 
 > **Bring-Your-Own-Games Notice:** Linux Game Launcher does not include copyrighted ROMs, game images, or proprietary console BIOS files. You are responsible for supplying your own legally owned backups and firmware.
 
@@ -32,14 +32,14 @@ Choose whichever installation format best matches your Linux distribution.
 
 ### Option A: Universal `.AppImage` (Any x86_64 Distro)
 ```bash
-chmod +x Linux-Game-Launcher-1.0.0-x86_64.AppImage
-./Linux-Game-Launcher-1.0.0-x86_64.AppImage
+chmod +x Linux-Game-Launcher-1.1.0-x86_64.AppImage
+./Linux-Game-Launcher-1.1.0-x86_64.AppImage
 ```
 *Tip: If Ubuntu 24.04+ blocks Electron's sandbox via AppArmor, `launch-linux-game-launcher.sh` detects this automatically and passes `--no-sandbox`.*
 
 ### Option B: Debian / Ubuntu / Linux Mint / Pop!_OS (`.deb`)
 ```bash
-sudo apt install ./linux-game-launcher_1.0.0_amd64.deb
+sudo apt install ./linux-game-launcher_1.1.0_amd64.deb
 linux-game-launcher
 ```
 
