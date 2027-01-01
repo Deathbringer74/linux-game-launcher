@@ -1,0 +1,117 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Release tag to build and publish (e.g. v1.0.0)'
+        required: false
+        default: 'v1.0.0'
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref }}
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - name: Install Linux packaging tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y squashfs-tools binutils
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build native bundle & multi-format Linux packages
+        run: |
+          npm run build:native
+          npm run package:linux
+          test ! -e dist/linux-game-launcher/resources/app/game-mirror-finder
+
+      - name: Generate SHA-256 checksums & release notes
+        env:
+          TAG_NAME: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}
+        run: |
+          cd dist/packages
+          sha256sum \
+            Linux-Game-Launcher-*.AppImage \
+            linux-game-launcher_*.deb \
+            linux-game-launcher-*.tar.gz > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+          cd ../..
+
+          cat > release_notes.md <<EOF
+          ## Linux Game Launcher ${TAG_NAME}
+
+          A standalone, high-performance native Linux game launcher and 10-foot **Couch Mode** frontend for RetroArch/Libretro cores, standalone emulators, PC stores, and native Linux games — zero Wine required.
+
+          **[Read the full 15-Chapter Illustrated User Manual](./docs/USER_MANUAL.md)**
+
+          ### Highlights
+          - **Desktop Mode & 10-Foot Couch Mode (\`--couch-mode\` / \`F12\`)**: Responsive Grid (with multi-line wrapped titles on resize), Cover Wall, and Detailed List views plus a fullscreen controller-driven 3D Wheel & CoverFlow interface.
+          - **105+ Supported Platforms**: RetroArch/Libretro cores plus native standalone routing (PCSX2, DuckStation, Dolphin, RPCS3, xemu, xenia-canary, Ryujinx, Cemu, Vita3K, MAME/FBNeo, melonDS, PPSSPP, ScummVM, Waydroid/scrcpy, and native Linux source ports), with a built-in **50,382-title MAME/FBNeo arcade resolver**.
+          - **Vanilla-System Readiness, Drivers, Proton & Console BIOS Doctor (\`--doctor\` / \`--provision-bios\`)**: Audits **67 checks across 7 categories** (core tools, graphics/Vulkan/32-bit multilib/PipeWire, Steam/Proton/GE-Proton/Wine/Gamescope/PC Stores, controller kernel drivers/\`udev\`/SDL/Bluetooth, emulators/cores, tuning tools, and 20 console BIOS/official firmware targets) with cross-distro install script export.
+          - **14 Built-In Studios**: 39-tab Options Center, 17-button Visual Gamepad Studio (with \`.rmp\` export), In-Game Quick Access Menu (\`Shift+Tab\`), 3D Strategy Guide & User Manual reader, CRT Shaders Studio, Live Theme Studio, Web Audio Chiptune Jukebox & SFX Soundboard, Cloud Save Sync (\`rsync\`), Save Memory Hex Inspector (\`.bak\`-safe), Online Cheats Manager (\`.cht\`), Netplay Lobby Browser, 1-Click CHD/RVZ Space Saver, Steam/Deck VDF Exporter, and native Unix-socket Discord RPC.
+          - **Optional Plugin Architecture (\`~/.config/launchbox-linux/plugins/\`)**: Core launcher ships strictly **bring-your-own-games (BYO)** for local library management, artwork scraping, and emulator launching. Optional user-installed plugins can extend search (\`"search"\`) and console BIOS discovery (\`"bios-finder"\`) dynamically.
+
+          ### Included Release Packages
+          - **\`Linux-Game-Launcher-*.AppImage\`** — Universal Linux executable (\`chmod +x\` and run)
+          - **\`linux-game-launcher_*.deb\`** — Debian / Ubuntu / Linux Mint / Pop!_OS package (\`sudo apt install ./linux-game-launcher_*.deb\`)
+          - **\`linux-game-launcher-*.tar.gz\`** — Portable Linux tarball
+          - **\`SHA256SUMS.txt\`** — SHA-256 verification checksums
+
+          Distro manifests for **Arch (\`PKGBUILD\`)**, **Fedora/openSUSE (\`.spec\`)**, and **Flatpak** are included under \`packaging/\`.
+
+          ### Checksums (SHA-256)
+          \`\`\`text
+          $(cat dist/packages/SHA256SUMS.txt)
+          \`\`\`
+          EOF
+
+      - name: Clean up duplicate draft releases & publish release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG_NAME: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}
+          REPO: ${{ github.repository }}
+        run: |
+          # Remove any stale draft release matching this title so we don't leave duplicates
+          DRAFT_IDS=$(gh api "repos/${REPO}/releases" --jq ".[] | select(.draft == true and (.name == \"Linux Game Launcher ${TAG_NAME}\" or .tag_name == \"${TAG_NAME}\")) | .id")
+          for id in $DRAFT_IDS; do
+            echo "Deleting stale draft release ID: $id"
+            gh api -X DELETE "repos/${REPO}/releases/${id}" || true
+          done
+
+          if gh release view "${TAG_NAME}" --repo "${REPO}" >/dev/null 2>&1; then
+            gh release upload "${TAG_NAME}" dist/packages/* --clobber --repo "${REPO}"
+            gh release edit "${TAG_NAME}" \
+              --repo "${REPO}" \
+              --title "Linux Game Launcher ${TAG_NAME}" \
+              --notes-file release_notes.md \
+              --draft=false \
+              --latest
+          else
+            gh release create "${TAG_NAME}" \
+              dist/packages/Linux-Game-Launcher-*.AppImage \
+              dist/packages/linux-game-launcher_*.deb \
+              dist/packages/linux-game-launcher-*.tar.gz \
+              dist/packages/SHA256SUMS.txt \
+              --repo "${REPO}" \
+              --title "Linux Game Launcher ${TAG_NAME}" \
+              --notes-file release_notes.md \
+              --latest
+          fi

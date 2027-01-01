@@ -154,7 +154,7 @@ exec "$APP_DIR/${APP_NAME}" "\${EXTRA[@]}" "$@"
 
     const desktopContent = `[Desktop Entry]
 Name=Linux Game Launcher
-Comment=Native Linux Game Launcher with 10-foot Couch Mode & Multi-Mirror Finder
+Comment=Native Linux Game Launcher with 10-foot Couch Mode & System Doctor
 Exec=/usr/bin/${APP_NAME} %u
 Icon=${APP_NAME}
 Terminal=false
@@ -185,7 +185,7 @@ Depends: libgtk-3-0 | libgtk-3-0t64, libnss3, libasound2 | libasound2t64, unzip,
 Recommends: retroarch, libfuse2 | libfuse2t64, mesa-vulkan-drivers, steam-devices, poppler-utils, mame-tools, gamemode, mangohud
 Description: Native Linux Game Launcher v1.0 with 10-foot Couch Mode
  Standalone native Linux game frontend supporting 105+ retro and modern
- systems, 10-foot Couch Mode controller UI, Multi-Mirror preservation search,
+ systems, 10-foot Couch Mode controller UI, optional plugin architecture,
  and built-in Vanilla-System Dependency & Console BIOS Readiness Doctor.
 `;
     fs.writeFileSync(path.join(ctrlDir, 'control'), control, 'utf8');
@@ -228,7 +228,7 @@ async function buildAppImage() {
 
     const desktopContent = `[Desktop Entry]
 Name=Linux Game Launcher
-Comment=Native Linux Game Launcher with 10-foot Couch Mode & Multi-Mirror Finder
+Comment=Native Linux Game Launcher with 10-foot Couch Mode & System Doctor
 Exec=${APP_NAME} %u
 Icon=${APP_NAME}
 Terminal=false
